@@ -1,0 +1,2755 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Police Chief — Universal Troop Calculator</title>
+
+  <!-- PWA & Mobile Home-Screen Meta Tags -->
+  <meta name="description" content="Mobile-first T10–T1 rally & joiner planner for Police Chief (Guard / Biker / Marksman)." />
+  <meta name="theme-color" content="#060a14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Troop Calc" />
+  <link id="pwa-manifest" rel="manifest" href="" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
+
+  <!-- Tailwind CSS CDN & Inter Font -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            slatex: {
+              950: '#060a14',
+              900: '#0b1120',
+              850: '#10182c',
+              800: '#162038',
+              700: '#1e2c4a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Mobile-first safeguards: zero horizontal scrolling & clean numeric inputs */
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: #060a14;
+      color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Hide native number spinners for clean mobile touch targets */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e2c4a;
+      border-radius: 9999px;
+    }
+
+    /* Toast notification slide-up animation */
+    @keyframes toastSlideUp {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-animate {
+      animation: toastSlideUp 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slatex-950 text-slate-100 font-sans antialiased selection:bg-amber-500/30 selection:text-amber-200 pb-16">
+
+  <!-- Centered Mobile-First Portrait Container (360px+ friendly, zero horizontal scroll) -->
+  <div class="w-full max-w-[540px] mx-auto px-3 sm:px-4 pt-3 sm:pt-5 space-y-4">
+
+    <!-- =====================================================================
+         1. HEADER & PWA / SHARING CONTROLS
+    ====================================================================== -->
+    <header class="bg-slatex-900 border border-slate-800/90 rounded-2xl p-3.5 sm:p-4 shadow-xl shadow-black/45 space-y-3">
+      <div class="flex items-start gap-3">
+        <!-- Tactical Amber/Slate Shield Icon -->
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500/25 to-amber-600/10 border border-amber-500/35 flex items-center justify-center shrink-0 mt-0.5">
+          <svg class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+        </div>
+
+        <div class="min-w-0 flex-1">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white leading-snug">
+            Police Chief — Universal Troop Calculator
+          </h1>
+          <p class="text-[11px] sm:text-xs font-medium text-amber-400/90 leading-snug mt-0.5">
+            Mobile-first T10–T1 rally &amp; joiner planner &bull; Add to Home Screen for offline use
+          </p>
+        </div>
+      </div>
+
+      <!-- Header Action Buttons: Share / Import Code & Download App (.html) -->
+      <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800/80">
+        <button
+          type="button"
+          id="btn-toggle-import"
+          aria-expanded="false"
+          class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:bg-slate-600 text-slate-100 border border-slate-700/90 text-xs font-bold transition"
+        >
+          <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="5" r="3" />
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="19" r="3" />
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+          </svg>
+          <span>Share / Import Code</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-download-html"
+          title="Download standalone HTML file for offline use or alliance sharing"
+          class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 active:bg-amber-500/35 text-amber-300 border border-amber-500/35 text-xs font-bold transition"
+        >
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span>Download App (.html)</span>
+        </button>
+      </div>
+
+      <!-- Collapsible Share / Import Code Drawer -->
+      <div id="import-drawer" class="hidden pt-2.5 border-t border-slate-800/80 space-y-2.5">
+        <div class="bg-slatex-950/90 border border-slate-800 rounded-xl p-2.5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold text-slate-300">
+              Share active ratios, joiner mode, roles &amp; troop limits:
+            </span>
+            <button
+              type="button"
+              id="btn-copy-code"
+              class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/35 text-xs font-bold transition shrink-0"
+            >
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span>Copy Code</span>
+            </button>
+          </div>
+          <input
+            type="text"
+            id="share-code-preview"
+            readonly
+            aria-label="Generated Share Code"
+            class="w-full bg-slatex-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-amber-300/90 focus:outline-none select-all"
+          />
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="import-code-input" class="block text-[11px] font-semibold text-slate-300">
+            Paste an alliance layout code (keeps your personal troop inventory):
+          </label>
+          <div class="flex items-center gap-2">
+            <input
+              type="text"
+              id="import-code-input"
+              placeholder="Paste PC2:... code here"
+              class="flex-1 min-w-0 bg-slatex-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs font-mono text-amber-200 placeholder-slate-600 focus:outline-none"
+            />
+            <button
+              type="button"
+              id="btn-apply-import"
+              class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 text-xs font-extrabold transition shrink-0"
+            >
+              Import
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         2. SAVED LAYOUTS BAR (Zero Preset Layouts, localStorage Persisted)
+    ====================================================================== -->
+    <section aria-label="Saved Layouts" class="bg-slatex-900 border border-slate-800/90 rounded-2xl p-3 sm:p-4 shadow-lg space-y-2.5">
+      <!-- Row 1: Load Layout Dropdown + Conditional Delete Button -->
+      <div class="flex items-center gap-2">
+        <div class="relative flex-1 min-w-0">
+          <select
+            id="load-layout-select"
+            aria-label="Load Layout"
+            class="w-full appearance-none bg-slatex-850 border border-slate-700/80 focus:border-amber-400 rounded-xl pl-3 pr-8 py-2.5 text-xs sm:text-sm font-medium text-slate-200 focus:outline-none transition truncate"
+          >
+            <option value="">-- Select a saved layout --</option>
+          </select>
+          <svg class="w-4 h-4 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </div>
+
+        <!-- Delete button is hidden unless a saved layout is selected -->
+        <button
+          type="button"
+          id="btn-delete-layout"
+          title="Delete selected saved layout"
+          class="hidden px-3 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 active:bg-rose-500/35 text-rose-300 border border-rose-500/30 text-xs font-bold transition shrink-0"
+        >
+          Delete
+        </button>
+      </div>
+
+      <!-- Row 2: Save Layout As Input + Save Button -->
+      <div class="flex items-center gap-2">
+        <input
+          type="text"
+          id="save-layout-name"
+          maxlength="36"
+          placeholder="Save Layout As (e.g. Vault Trap Host)..."
+          class="flex-1 min-w-0 bg-slatex-850 border border-slate-700/80 focus:border-amber-400 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none transition"
+        />
+        <button
+          type="button"
+          id="btn-save-layout"
+          class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition shrink-0"
+        >
+          Save
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         3. SECTION 1 — EVENT & RATIO SETTINGS
+    ====================================================================== -->
+    <section class="bg-slatex-900 border border-slate-800/90 rounded-2xl p-3 sm:p-4 shadow-lg space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-5 h-5 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/35 text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
+          <h2 class="text-sm sm:text-base font-bold text-white truncate">Event &amp; Ratio Settings</h2>
+        </div>
+
+        <!-- Live Leader Class Mix Check Pill -->
+        <span
+          id="class-mix-badge"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0"
+        >
+          ✓ 100% Valid
+        </span>
+      </div>
+
+      <!-- Army % per Leader -->
+      <div class="bg-slatex-950/75 border border-slate-800/80 rounded-xl p-2.5 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <label for="input-army-pct" class="block text-xs font-bold text-slate-200">
+            Army % per Leader
+          </label>
+          <p class="text-[11px] text-slate-400 leading-tight">
+            Share of total troops per Leader rally (30–35% Vault Trap)
+          </p>
+        </div>
+        <div class="relative flex items-center w-24 shrink-0">
+          <input
+            type="number"
+            id="input-army-pct"
+            inputmode="decimal"
+            step="0.5"
+            min="0"
+            max="100"
+            value="30"
+            class="w-full bg-slatex-850 border border-slate-700/80 focus:border-amber-400 rounded-lg pl-2.5 pr-6 py-2 text-right text-sm font-bold text-white focus:outline-none tabular-nums"
+          />
+          <span class="absolute right-2 text-xs font-bold text-slate-400 pointer-events-none">%</span>
+        </div>
+      </div>
+
+      <!-- Leader Class Split: Strictly Guard -> Biker -> Marksman (G/B/M) -->
+      <div class="bg-slatex-950/75 border border-slate-800/80 rounded-xl p-2.5 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[10px] font-semibold text-slate-400">Presets:</span>
+            <button type="button" data-leader-preset="10,20,70" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-amber-300 border border-slate-700 transition">10/20/70</button>
+            <button type="button" data-leader-preset="20,30,50" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-amber-300 border border-slate-700 transition">20/30/50</button>
+            <button type="button" data-leader-preset="50,30,20" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-amber-300 border border-slate-700 transition">50/30/20</button>
+          </div>
+          <span class="text-[10px] text-slate-500">Backfills M &rarr; B &rarr; G</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <!-- Guard % -->
+          <div class="bg-sky-500/5 border border-sky-500/25 rounded-lg p-2">
+            <label for="input-guard-pct" class="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-sky-400 mb-1 truncate">
+              <span class="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span>
+              <span class="truncate">Guard %</span>
+            </label>
+            <div class="relative flex items-center">
+              <input
+                type="number"
+                id="input-guard-pct"
+                inputmode="decimal"
+                step="0.5"
+                min="0"
+                max="100"
+                value="10"
+                class="w-full bg-slatex-900 border border-sky-500/30 focus:border-sky-400 rounded-md pl-2 pr-5 py-1.5 text-sm font-bold text-sky-100 focus:outline-none tabular-nums"
+              />
+              <span class="absolute right-1.5 text-[11px] font-bold text-sky-400/80 pointer-events-none">%</span>
+            </div>
+          </div>
+
+          <!-- Biker % -->
+          <div class="bg-amber-500/5 border border-amber-500/25 rounded-lg p-2">
+            <label for="input-biker-pct" class="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-amber-400 mb-1 truncate">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
+              <span class="truncate">Biker %</span>
+            </label>
+            <div class="relative flex items-center">
+              <input
+                type="number"
+                id="input-biker-pct"
+                inputmode="decimal"
+                step="0.5"
+                min="0"
+                max="100"
+                value="20"
+                class="w-full bg-slatex-900 border border-amber-500/30 focus:border-amber-400 rounded-md pl-2 pr-5 py-1.5 text-sm font-bold text-amber-100 focus:outline-none tabular-nums"
+              />
+              <span class="absolute right-1.5 text-[11px] font-bold text-amber-400/80 pointer-events-none">%</span>
+            </div>
+          </div>
+
+          <!-- Marksman % -->
+          <div class="bg-emerald-500/5 border border-emerald-500/25 rounded-lg p-2">
+            <label for="input-marksman-pct" class="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-emerald-400 mb-1 truncate">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+              <span class="truncate">Marksman %</span>
+            </label>
+            <div class="relative flex items-center">
+              <input
+                type="number"
+                id="input-marksman-pct"
+                inputmode="decimal"
+                step="0.5"
+                min="0"
+                max="100"
+                value="70"
+                class="w-full bg-slatex-900 border border-emerald-500/30 focus:border-emerald-400 rounded-md pl-2 pr-5 py-1.5 text-sm font-bold text-emerald-100 focus:outline-none tabular-nums"
+              />
+              <span class="absolute right-1.5 text-[11px] font-bold text-emerald-400/80 pointer-events-none">%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Joiner Squad Mode Toggle -->
+      <div class="bg-slatex-950/75 border border-slate-800/80 rounded-xl p-2.5 space-y-2.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="block text-xs font-bold text-slate-200">Joiner Squad Mode</span>
+            <span id="joiner-mode-desc" class="text-[11px] text-slate-400 leading-tight">
+              Balances remaining troops evenly across active Joiner squads
+            </span>
+          </div>
+
+          <!-- Segmented Toggle: Auto Water-Fill vs Custom Joiner % -->
+          <div role="group" aria-label="Joiner Squad Mode" class="grid grid-cols-2 bg-slatex-900 border border-slate-700/80 rounded-xl p-1 shrink-0">
+            <button
+              type="button"
+              id="btn-joiner-mode-waterfill"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950 shadow-xs"
+            >
+              Auto Water-Fill
+            </button>
+            <button
+              type="button"
+              id="btn-joiner-mode-custom"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-slate-200"
+            >
+              Custom Joiner %
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom Joiner % Panel (Revealed when Custom Joiner % is active) -->
+        <div id="custom-joiner-panel" class="hidden pt-2 border-t border-slate-800/80 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-semibold text-slate-400">Presets:</span>
+              <button type="button" data-joiner-preset="10,20,70" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-cyan-300 border border-slate-700 transition">10/20/70</button>
+              <button type="button" data-joiner-preset="20,30,50" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-cyan-300 border border-slate-700 transition">20/30/50</button>
+              <button type="button" data-joiner-preset="50,30,20" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-cyan-300 border border-slate-700 transition">50/30/20</button>
+            </div>
+
+            <span
+              id="joiner-mix-badge"
+              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0"
+            >
+              ✓ 100% Valid
+            </span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <!-- Joiner Guard % -->
+            <div class="bg-sky-500/5 border border-sky-500/25 rounded-lg p-2">
+              <label for="input-joiner-guard-pct" class="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-sky-400 mb-1 truncate">
+                <span class="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span>
+                <span class="truncate">Joiner Guard %</span>
+              </label>
+              <div class="relative flex items-center">
+                <input
+                  type="number"
+                  id="input-joiner-guard-pct"
+                  inputmode="decimal"
+                  step="0.5"
+                  min="0"
+                  max="100"
+                  value="10"
+                  class="w-full bg-slatex-900 border border-sky-500/30 focus:border-sky-400 rounded-md pl-2 pr-5 py-1.5 text-sm font-bold text-sky-100 focus:outline-none tabular-nums"
+                />
+                <span class="absolute right-1.5 text-[11px] font-bold text-sky-400/80 pointer-events-none">%</span>
+              </div>
+            </div>
+
+            <!-- Joiner Biker % -->
+            <div class="bg-amber-500/5 border border-amber-500/25 rounded-lg p-2">
+              <label for="input-joiner-biker-pct" class="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-amber-400 mb-1 truncate">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
+                <span class="truncate">Joiner Biker %</span>
+              </label>
+              <div class="relative flex items-center">
+                <input
+                  type="number"
+                  id="input-joiner-biker-pct"
+                  inputmode="decimal"
+                  step="0.5"
+                  min="0"
+                  max="100"
+                  value="20"
+                  class="w-full bg-slatex-900 border border-amber-500/30 focus:border-amber-400 rounded-md pl-2 pr-5 py-1.5 text-sm font-bold text-amber-100 focus:outline-none tabular-nums"
+                />
+                <span class="absolute right-1.5 text-[11px] font-bold text-amber-400/80 pointer-events-none">%</span>
+              </div>
+            </div>
+
+            <!-- Joiner Marksman % -->
+            <div class="bg-emerald-500/5 border border-emerald-500/25 rounded-lg p-2">
+              <label for="input-joiner-marksman-pct" class="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-emerald-400 mb-1 truncate">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+                <span class="truncate">Joiner Marksman %</span>
+              </label>
+              <div class="relative flex items-center">
+                <input
+                  type="number"
+                  id="input-joiner-marksman-pct"
+                  inputmode="decimal"
+                  step="0.5"
+                  min="0"
+                  max="100"
+                  value="70"
+                  class="w-full bg-slatex-900 border border-emerald-500/30 focus:border-emerald-400 rounded-md pl-2 pr-5 py-1.5 text-sm font-bold text-emerald-100 focus:outline-none tabular-nums"
+                />
+                <span class="absolute right-1.5 text-[11px] font-bold text-emerald-400/80 pointer-events-none">%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. SECTION 2 — SQUAD ROLES & TROOP LIMITS (NO Capacity Boost %)
+    ====================================================================== -->
+    <section class="bg-slatex-900 border border-slate-800/90 rounded-2xl p-3 sm:p-4 shadow-lg space-y-3">
+      <div class="space-y-1">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-5 h-5 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/35 text-xs font-extrabold flex items-center justify-center shrink-0">2</span>
+            <h2 class="text-sm sm:text-base font-bold text-white truncate">Squad Roles &amp; Troop Limits</h2>
+          </div>
+          <span id="active-mix-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-amber-300 border border-slate-700 shrink-0">
+            1L / 4J
+          </span>
+        </div>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Enter the maximum troops deployable with the heroes assigned to each squad
+        </p>
+      </div>
+
+      <!-- Column Headers: Squad | Troop Limit | Role | Assigned | Split (G/B/M) -->
+      <div class="grid grid-cols-[54px_minmax(0,1fr)_68px_54px_62px] gap-1 px-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+        <div>Squad</div>
+        <div>Troop Limit</div>
+        <div>Role</div>
+        <div class="text-right">Assigned</div>
+        <div class="text-right">Split (G/B/M)</div>
+      </div>
+
+      <!-- Squad 1–6 Rows (Populated by JS) -->
+      <div id="squad-limits-list" class="space-y-2"></div>
+
+      <!-- Summary Footer Row -->
+      <div class="bg-gradient-to-r from-amber-950/35 via-slatex-850 to-slatex-850 border border-amber-500/30 rounded-xl p-3 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs font-extrabold text-white">Total Deployed</span>
+            <span id="footer-role-mix" class="text-[11px] font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.5 rounded-md">
+              1L / 4J
+            </span>
+          </div>
+          <div id="total-troop-limit-text" class="text-[11px] text-slate-400 mt-0.5 truncate tabular-nums">
+            Total Active Troop Limit: 0
+          </div>
+        </div>
+        <div class="text-right shrink-0">
+          <div id="total-deployed-count" class="text-sm sm:text-base font-extrabold text-amber-300 tabular-nums">
+            0
+          </div>
+          <div id="total-deployed-split" class="text-[11px] font-semibold text-slate-300 tabular-nums">
+            G/B/M: -
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         5. COLLAPSIBLE QUICK SINGLE-SQUAD % CALCULATOR (Collapsed by Default)
+    ====================================================================== -->
+    <section aria-label="Quick Single-Squad Percentage Calculator" class="bg-slatex-900 border border-slate-800/90 rounded-2xl overflow-hidden shadow-lg">
+      <!-- Accordion Header -->
+      <button
+        type="button"
+        id="btn-toggle-quick-calc"
+        aria-expanded="false"
+        class="w-full flex items-center justify-between gap-2.5 p-3.5 sm:p-4 text-left hover:bg-slatex-850/60 transition"
+      >
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-300 text-sm shrink-0">
+            ⚡
+          </div>
+          <div class="min-w-0">
+            <h2 class="text-xs sm:text-sm font-extrabold text-white truncate">
+              Quick Single-Squad % Calculator
+            </h2>
+            <p class="text-[11px] text-slate-400 truncate">
+              Instant Guard / Biker / Marksman split for 1 march
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="quick-calc-badge" class="text-[11px] font-semibold text-amber-300 bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 rounded-lg">
+            Open
+          </span>
+          <svg id="quick-calc-chevron" class="w-4 h-4 text-slate-400 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </div>
+      </button>
+
+      <!-- Collapsible Body (Collapsed by Default) -->
+      <div id="quick-calc-body" class="hidden p-3.5 sm:p-4 pt-2 border-t border-slate-800/80 space-y-3">
+        <!-- Mode Toggle: Raw Numbers vs From My Inventory (T10–T1) -->
+        <div class="grid grid-cols-2 bg-slatex-950 border border-slate-800 rounded-xl p-1">
+          <button
+            type="button"
+            id="btn-quick-mode-raw"
+            class="px-2 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition bg-amber-500/20 text-amber-200 border border-amber-500/35"
+          >
+            Raw Numbers
+          </button>
+          <button
+            type="button"
+            id="btn-quick-mode-inv"
+            class="px-2 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition text-slate-400 hover:text-slate-200 border border-transparent"
+          >
+            From My Inventory (T10–T1)
+          </button>
+        </div>
+
+        <!-- Troop Limit Input + One-Tap S1–S6 Pills -->
+        <div class="bg-slatex-950/75 border border-slate-800/80 rounded-xl p-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="input-quick-limit" class="text-xs font-bold text-slate-200">
+              Troop Limit
+            </label>
+            <input
+              type="number"
+              id="input-quick-limit"
+              inputmode="numeric"
+              min="0"
+              placeholder="-"
+              class="w-32 bg-slatex-850 border border-slate-700/80 focus:border-amber-400 rounded-lg px-2.5 py-1.5 text-right text-sm font-bold text-white placeholder-slate-500 focus:outline-none tabular-nums"
+            />
+          </div>
+          <!-- S1–S6 Quick-Fill Pills -->
+          <div id="quick-squad-pills" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+
+        <!-- Presets + Validation Badge -->
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <div class="flex flex-wrap items-center gap-1">
+            <button type="button" data-quick-preset="10,20,70" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-amber-300 border border-slate-700 transition">10/20/70</button>
+            <button type="button" data-quick-preset="20,30,50" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-amber-300 border border-slate-700 transition">20/30/50</button>
+            <button type="button" data-quick-preset="50,30,20" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-amber-300 border border-slate-700 transition">50/30/20</button>
+          </div>
+
+          <span
+            id="quick-mix-badge"
+            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0"
+          >
+            ✓ 100% Valid
+          </span>
+        </div>
+
+        <!-- Guard % | Biker % | Marksman % Inputs -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-sky-500/5 border border-sky-500/25 rounded-lg p-2">
+            <label for="input-quick-guard" class="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-sky-400 mb-1 truncate">
+              <span class="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span>
+              <span class="truncate">Guard %</span>
+            </label>
+            <div class="relative flex items-center">
+              <input
+                type="number"
+                id="input-quick-guard"
+                inputmode="decimal"
+                step="0.5"
+                min="0"
+                max="100"
+                value="10"
+                class="w-full bg-slatex-900 border border-sky-500/30 focus:border-sky-400 rounded-md pl-2 pr-5 py-1.5 text-sm font-bold text-sky-100 focus:outline-none tabular-nums"
+              />
+              <span class="absolute right-1.5 text-[11px] font-bold text-sky-400/80 pointer-events-none">%</span>
+            </div>
+          </div>
+
+          <div class="bg-amber-500/5 border border-amber-500/25 rounded-lg p-2">
+            <label for="input-quick-biker" class="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-amber-400 mb-1 truncate">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
+              <span class="truncate">Biker %</span>
+            </label>
+            <div class="relative flex items-center">
+              <input
+                type="number"
+                id="input-quick-biker"
+                inputmode="decimal"
+                step="0.5"
+                min="0"
+                max="100"
+                value="20"
+                class="w-full bg-slatex-900 border border-amber-500/30 focus:border-amber-400 rounded-md pl-2 pr-5 py-1.5 text-sm font-bold text-amber-100 focus:outline-none tabular-nums"
+              />
+              <span class="absolute right-1.5 text-[11px] font-bold text-amber-400/80 pointer-events-none">%</span>
+            </div>
+          </div>
+
+          <div class="bg-emerald-500/5 border border-emerald-500/25 rounded-lg p-2">
+            <label for="input-quick-marksman" class="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-emerald-400 mb-1 truncate">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+              <span class="truncate">Marksman %</span>
+            </label>
+            <div class="relative flex items-center">
+              <input
+                type="number"
+                id="input-quick-marksman"
+                inputmode="decimal"
+                step="0.5"
+                min="0"
+                max="100"
+                value="70"
+                class="w-full bg-slatex-900 border border-emerald-500/30 focus:border-emerald-400 rounded-md pl-2 pr-5 py-1.5 text-sm font-bold text-emerald-100 focus:outline-none tabular-nums"
+              />
+              <span class="absolute right-1.5 text-[11px] font-bold text-emerald-400/80 pointer-events-none">%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Result Summary + Copy Button -->
+        <div id="quick-calc-result" class="bg-slatex-950 border border-amber-500/25 rounded-xl p-3 space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         6. SECTION 3 — TROOP INVENTORY (T10 DOWN TO T1)
+    ====================================================================== -->
+    <section class="bg-slatex-900 border border-slate-800/90 rounded-2xl p-3 sm:p-4 shadow-lg space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-5 h-5 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/35 text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
+          <h2 class="text-sm sm:text-base font-bold text-white truncate">Troop Inventory (T10–T1)</h2>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            id="btn-toggle-empty-tiers"
+            class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-slate-200 border border-slate-700 text-xs font-semibold transition"
+          >
+            Hide Empty
+          </button>
+
+          <button
+            type="button"
+            id="btn-clear-inventory"
+            class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 active:bg-rose-500/35 text-rose-300 border border-rose-500/30 text-xs font-bold transition"
+          >
+            Clear Inventory
+          </button>
+        </div>
+      </div>
+
+      <!-- Inventory Grid Header: Tier | Guard | Biker | Marksman | Total -->
+      <div class="grid grid-cols-[32px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_52px] gap-1 px-1.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider">
+        <div class="text-slate-400">Tier</div>
+        <div class="text-sky-400 text-center">Guard</div>
+        <div class="text-amber-400 text-center">Biker</div>
+        <div class="text-emerald-400 text-center">Marksman</div>
+        <div class="text-slate-400 text-right">Total</div>
+      </div>
+
+      <!-- T10 down to T1 Rows (Populated by JS) -->
+      <div id="inventory-rows" class="space-y-1.5"></div>
+
+      <!-- Total Army Footer Row -->
+      <div class="grid grid-cols-[44px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_52px] gap-1 items-center bg-slatex-950 border border-slate-800 rounded-xl px-2 py-2.5 text-xs font-extrabold tabular-nums">
+        <div class="text-[11px] text-slate-300 leading-tight">Total Army</div>
+        <div id="inv-total-G" class="text-sky-300 text-center truncate">0</div>
+        <div id="inv-total-B" class="text-amber-300 text-center truncate">0</div>
+        <div id="inv-total-M" class="text-emerald-300 text-center truncate">0</div>
+        <div id="inv-total-all" class="text-white text-right truncate">0</div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         7. SECTION 4 — AUTO-CALCULATED SQUAD FORMATIONS (T10–T1) & LEFT IN HQ
+    ====================================================================== -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between gap-2 px-1">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-5 h-5 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/35 text-xs font-extrabold flex items-center justify-center shrink-0">4</span>
+          <h2 class="text-sm sm:text-base font-bold text-white truncate">Auto-Calculated Squad Formations</h2>
+        </div>
+
+        <button
+          type="button"
+          id="btn-toggle-squad-tiers"
+          class="px-2.5 py-1.5 rounded-xl bg-slatex-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-xs font-semibold transition shrink-0"
+        >
+          Show All Tiers
+        </button>
+      </div>
+
+      <!-- Squad 1–6 Formation Cards (Populated by JS) -->
+      <div id="squad-formations-list" class="space-y-3"></div>
+
+      <!-- Left in HQ (Unassigned) Summary Card -->
+      <div id="left-in-hq-card" class="bg-slatex-900 border border-slate-800/90 rounded-2xl p-3 sm:p-4 shadow-lg space-y-2.5"></div>
+    </section>
+
+    <!-- =====================================================================
+         8. SECTION 5 — ALLIANCE STRATEGY & EVENT RULES (REBUILT FROM DISCORD)
+    ====================================================================== -->
+    <section aria-label="Alliance Strategy and Event Rules" class="bg-slatex-900 border border-slate-800/90 rounded-2xl overflow-hidden shadow-lg">
+      <!-- Header -->
+      <div class="p-3.5 sm:p-4 border-b border-slate-800/80 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-5 h-5 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/35 text-xs font-extrabold flex items-center justify-center shrink-0">5</span>
+            <h2 class="text-sm sm:text-base font-bold text-white truncate">Alliance Strategy &amp; Event Rules</h2>
+          </div>
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">
+            Alliance Guide
+          </span>
+        </div>
+
+        <!-- Event Filter Tabs: All Rules | Vault Trap | Mafia Attack -->
+        <div role="tablist" aria-label="Filter Alliance Event Rules" class="grid grid-cols-3 bg-slatex-950 border border-slate-800 rounded-xl p-1 gap-1">
+          <button
+            type="button"
+            role="tab"
+            aria-selected="true"
+            data-rules-tab="all"
+            class="px-2 py-1.5 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950 shadow-xs"
+          >
+            All Rules
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-rules-tab="vault"
+            class="px-2 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-slate-200"
+          >
+            Vault Trap
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-rules-tab="mafia"
+            class="px-2 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-slate-200"
+          >
+            Mafia Attack
+          </button>
+        </div>
+      </div>
+
+      <!-- Cards Container -->
+      <div class="p-3 sm:p-4 space-y-3 text-xs text-slate-300 leading-relaxed">
+
+        <!-- CARD A: VAULT TRAP — TIPS & STRATEGY -->
+        <article id="rules-card-vault" class="bg-slatex-950/90 border border-amber-500/30 rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2 border-b border-slate-800/90 pb-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-base shrink-0">🔥</span>
+              <h3 class="text-xs sm:text-sm font-extrabold text-amber-300 tracking-wide uppercase truncate">
+                Vault Trap — Tips &amp; Strategy
+              </h3>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-200 border border-amber-500/30 shrink-0">
+              Max Damage
+            </span>
+          </div>
+
+          <!-- Rule 1: Start as Many Rallies as Possible -->
+          <div class="bg-slatex-900/90 border border-slate-800/90 rounded-xl p-2.5 space-y-1.5">
+            <div class="flex items-center gap-1.5 font-extrabold text-white">
+              <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[11px]">1</span>
+              <span>Start as Many Rallies as Possible</span>
+            </div>
+            <ul class="space-y-1 pl-1 text-slate-300">
+              <li>
+                &bull; <strong class="text-amber-200">First 2 minutes:</strong> Start at least <strong class="text-white">5–6 rallies</strong> using players with the highest possible rally capacity.
+              </li>
+              <li>
+                &bull; <strong class="text-amber-200">After the first 2 minutes:</strong> Everyone else starts their rallies too to maximize total attacks within the trap time.
+              </li>
+            </ul>
+          </div>
+
+          <!-- Rule 2: Distribute Your Troops Correctly -->
+          <div class="bg-slatex-900/90 border border-slate-800/90 rounded-xl p-2.5 space-y-1.5">
+            <div class="flex items-center gap-1.5 font-extrabold text-white">
+              <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[11px]">2</span>
+              <span>Distribute Your Troops Correctly</span>
+            </div>
+            <ul class="space-y-1 pl-1 text-slate-300">
+              <li>
+                &bull; <strong class="text-emerald-300">Main rally:</strong> Use around <strong class="text-white">30–35%</strong> of your troops to create one strong primary rally.
+              </li>
+              <li>
+                &bull; <strong class="text-cyan-300">Remaining troops:</strong> Distribute evenly across as many additional rallies as possible (use the <strong class="text-white">Equalize</strong> button in-game or <strong class="text-amber-300">Auto Water-Fill</strong> here).
+              </li>
+            </ul>
+          </div>
+
+          <!-- Rule 3: Use the Correct Heroes -->
+          <div class="bg-slatex-900/90 border border-slate-800/90 rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center gap-1.5 font-extrabold text-white">
+              <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[11px]">3</span>
+              <span>Use the Correct Heroes</span>
+            </div>
+
+            <div class="space-y-1.5 pl-1">
+              <p>
+                &bull; <strong class="text-white">Rally Leaders:</strong> Use your <strong class="text-amber-200">strongest heroes</strong> when starting your own rallies.
+              </p>
+              <p>
+                &bull; <strong class="text-white">Rally Joiners:</strong> All <strong class="text-amber-300">4 Gold (Legendary) heroes</strong> can be used, plus heroes whose deployment skills increase <strong class="text-emerald-300">Penetration</strong> or <strong class="text-emerald-300">Attack</strong>.
+              </p>
+
+              <!-- Recommended Heroes & Priority Highlight -->
+              <div class="bg-amber-500/10 border border-amber-500/30 rounded-lg p-2 space-y-1">
+                <div class="text-[11px] font-extrabold text-amber-300">
+                  ⭐ Recommended Joiner Heroes &amp; Priority:
+                </div>
+                <p class="text-[11px] text-amber-100 font-semibold">
+                  1st: <strong class="text-white">Vixen</strong> &rarr; 2nd: <strong class="text-white">Spark</strong> &amp; <strong class="text-white">Sea-ah</strong> &rarr; Also: <strong class="text-white">Hikari</strong> &amp; <strong class="text-white">Chef Gary</strong> (plus eligible SSR / Gold heroes)
+                </p>
+              </div>
+
+              <!-- Critical Joiner Rules -->
+              <div class="bg-rose-500/10 border border-rose-500/30 rounded-lg p-2 space-y-1 text-rose-100">
+                <div class="text-[11px] font-extrabold text-rose-300">
+                  ⚠️ Critical Joiner Rules:
+                </div>
+                <p class="text-[11px]">
+                  &bull; If you don&rsquo;t have any suitable heroes available, send troops <strong class="text-white">with NO heroes</strong>.
+                </p>
+                <p class="text-[11px]">
+                  &bull; <strong class="text-rose-300">Do NOT use Rare (R) heroes</strong> — stick to the specified SR/SSR &amp; eligible Gold heroes.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rule 4: Set Up Squads in Advance -->
+          <div class="bg-slatex-900/90 border border-slate-800/90 rounded-xl p-2.5 space-y-1">
+            <div class="flex items-center gap-1.5 font-extrabold text-white">
+              <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[11px]">4</span>
+              <span>Set Up Squads in Advance</span>
+            </div>
+            <p class="pl-1 text-slate-300">
+              Before the trap starts, go to <strong class="text-white">Profile &rarr; Squad</strong> and save your squad formations ahead of time so everyone launches rallies without delay.
+            </p>
+          </div>
+        </article>
+
+        <!-- CARD B: MAFIA ATTACK — EVENT RULES -->
+        <article id="rules-card-mafia" class="bg-slatex-950/90 border border-rose-500/30 rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2 border-b border-slate-800/90 pb-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-base shrink-0">🚨</span>
+              <h3 class="text-xs sm:text-sm font-extrabold text-rose-300 tracking-wide uppercase truncate">
+                Mafia Attack — Event Rules
+              </h3>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-200 border border-rose-500/30 shrink-0">
+              Defense &amp; HQ
+            </span>
+          </div>
+
+          <!-- 1. Pre-Event Prep -->
+          <div class="bg-slatex-900/90 border border-slate-800/90 rounded-xl p-2.5 space-y-1">
+            <div class="font-extrabold text-sky-300">
+              1. Pre-Event Prep (Be Ready 30 Mins Early)
+            </div>
+            <p class="text-slate-300">
+              Set your <strong class="text-white">3 strongest DEF heroes</strong> on your PD wall and share your PD location in alliance chat.
+            </p>
+          </div>
+
+          <!-- 2. Reinforcing Rules -->
+          <div class="bg-slatex-900/90 border border-slate-800/90 rounded-xl p-2.5 space-y-1">
+            <div class="font-extrabold text-emerald-300">
+              2. Reinforcing Rules
+            </div>
+            <ul class="space-y-1 pl-1 text-slate-300">
+              <li>
+                &bull; Reinforce PDs that have <strong class="text-white">NO troops yet</strong> (split troops across multiple marches if needed; prioritize <strong class="text-emerald-200">ONLINE</strong> players).
+              </li>
+              <li>
+                &bull; Keep sharing your PD location in chat until you are reinforced.
+              </li>
+            </ul>
+          </div>
+
+          <!-- 3. Burning & Healing Rules -->
+          <div class="bg-rose-500/10 border border-rose-500/35 rounded-xl p-2.5 space-y-1.5 text-rose-100">
+            <div class="font-extrabold text-rose-300">
+              3. Burning &amp; Healing Rules
+            </div>
+            <p>
+              ❌ <strong class="text-white">DO NOT heal or extinguish</strong> fires during the event!
+            </p>
+            <p>
+              🔥 If a city you reinforced <strong class="text-white">burns twice</strong>, pull your troops back and reinforce another living player.
+            </p>
+          </div>
+
+          <!-- 4. HQ Waves -->
+          <div class="bg-amber-500/10 border border-amber-500/35 rounded-xl p-2.5 flex items-start gap-2">
+            <span class="text-sm shrink-0">⚠️</span>
+            <p class="text-amber-100 font-semibold">
+              <strong class="text-amber-300">HQ Waves:</strong> <strong class="text-white">LVL 10 &amp; LVL 20 = HQ</strong> — follow R4/R5 orders!
+            </p>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+  </div>
+
+  <!-- =====================================================================
+       CLEAR INVENTORY CONFIRMATION MODAL (Custom UI, never uses confirm())
+  ====================================================================== -->
+  <div id="clear-inv-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-slatex-900 border border-slate-700 rounded-2xl max-w-sm w-full p-4 shadow-2xl space-y-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-white">Clear T10–T1 Troop Inventory?</h3>
+          <p class="text-xs text-slate-400">
+            Sets all Guard, Biker, and Marksman counts (T10–T1) back to 0. Your squad limits, roles, and saved layouts will not be changed.
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button
+          type="button"
+          id="btn-cancel-clear-inv"
+          class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          id="btn-confirm-clear-inv"
+          class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition"
+        >
+          Clear Inventory
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       TOAST NOTIFICATION CONTAINER (Never uses browser alert())
+  ====================================================================== -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <!-- =====================================================================
+       VANILLA JAVASCRIPT CALCULATION ENGINE & STATE MANAGEMENT
+  ====================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // -------------------------------------------------------------------
+      // 1. CONSTANTS & LOCALSTORAGE KEYS
+      // -------------------------------------------------------------------
+      const STATE_KEY = 'pc_troop_calc_state_v1';
+      const LAYOUTS_KEY = 'pc_troop_calc_layouts_v1';
+      const TIERS = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
+      const CLASSES = ['G', 'B', 'M']; // Strictly Guard -> Biker -> Marksman
+
+      // Fresh blank default state (zero pre-loaded personal troop/limit numbers)
+      function createDefaultState() {
+        const inventory = {};
+        TIERS.forEach((t) => {
+          inventory[t] = { G: 0, B: 0, M: 0 };
+        });
+
+        return {
+          armyPct: 30,
+          guardPct: 10,
+          bikerPct: 20,
+          marksmanPct: 70,
+          joinerMode: 'waterfill', // 'waterfill' | 'custom'
+          joinerGuardPct: 10,
+          joinerBikerPct: 20,
+          joinerMarksmanPct: 70,
+          squads: [
+            { id: 1, troopLimit: 0, role: 'Leader' },
+            { id: 2, troopLimit: 0, role: 'Joiner' },
+            { id: 3, troopLimit: 0, role: 'Joiner' },
+            { id: 4, troopLimit: 0, role: 'Joiner' },
+            { id: 5, troopLimit: 0, role: 'Joiner' },
+            { id: 6, troopLimit: 0, role: 'Off' },
+          ],
+          inventory,
+          hideEmptyInventory: false,
+          showAllSquadTiers: false,
+          quickOpen: false, // Collapsed by default
+          quickMode: 'raw', // 'raw' | 'inventory'
+          quickLimit: 0,
+          quickGuardPct: 10,
+          quickBikerPct: 20,
+          quickMarksmanPct: 70,
+          rulesTab: 'all', // 'all' | 'vault' | 'mafia'
+        };
+      }
+
+      let state = loadState();
+      let savedLayouts = loadSavedLayouts();
+
+      // -------------------------------------------------------------------
+      // 2. PWA MANIFEST & HOME-SCREEN ICON INJECTION
+      // -------------------------------------------------------------------
+      function initPWA() {
+        try {
+          const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0b1120"/><path d="M256 448s160-80 160-200V108l-160-60-160 60v140c0 120 160 200 160 200z" fill="#b45309" stroke="#fbbf24" stroke-width="24"/><path d="m192 256 44 44 88-88" fill="none" stroke="#ffffff" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+          const iconDataUri = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+
+          const appleIcon = document.getElementById('apple-touch-icon');
+          if (appleIcon) appleIcon.href = iconDataUri;
+
+          const manifestObj = {
+            name: 'Police Chief — Universal Troop Calculator',
+            short_name: 'Troop Calc',
+            start_url: '.',
+            display: 'standalone',
+            background_color: '#060a14',
+            theme_color: '#060a14',
+            icons: [
+              { src: iconDataUri, sizes: '192x192', type: 'image/svg+xml' },
+              { src: iconDataUri, sizes: '512x512', type: 'image/svg+xml' }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          const manifestUrl = URL.createObjectURL(blob);
+          const manifestLink = document.getElementById('pwa-manifest');
+          if (manifestLink) manifestLink.href = manifestUrl;
+        } catch (err) {
+          // Safe fallback in sandboxed preview environments
+        }
+      }
+
+      // -------------------------------------------------------------------
+      // 3. LOCALSTORAGE PERSISTENCE HELPERS
+      // -------------------------------------------------------------------
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STATE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const base = createDefaultState();
+
+          base.armyPct = numOr(parsed.armyPct, 30);
+          base.guardPct = numOr(parsed.guardPct, 10);
+          base.bikerPct = numOr(parsed.bikerPct, 20);
+          base.marksmanPct = numOr(parsed.marksmanPct, 70);
+
+          base.joinerMode = parsed.joinerMode === 'custom' ? 'custom' : 'waterfill';
+          base.joinerGuardPct = numOr(parsed.joinerGuardPct, 10);
+          base.joinerBikerPct = numOr(parsed.joinerBikerPct, 20);
+          base.joinerMarksmanPct = numOr(parsed.joinerMarksmanPct, 70);
+
+          base.hideEmptyInventory = Boolean(parsed.hideEmptyInventory);
+          base.showAllSquadTiers = Boolean(parsed.showAllSquadTiers);
+
+          base.quickOpen = Boolean(parsed.quickOpen);
+          base.quickMode = parsed.quickMode === 'inventory' ? 'inventory' : 'raw';
+          base.quickLimit = Math.max(0, Math.floor(numOr(parsed.quickLimit, 0)));
+          base.quickGuardPct = numOr(parsed.quickGuardPct, 10);
+          base.quickBikerPct = numOr(parsed.quickBikerPct, 20);
+          base.quickMarksmanPct = numOr(parsed.quickMarksmanPct, 70);
+
+          base.rulesTab = ['all', 'vault', 'mafia'].includes(parsed.rulesTab) ? parsed.rulesTab : 'all';
+
+          if (Array.isArray(parsed.squads) && parsed.squads.length === 6) {
+            base.squads = parsed.squads.map((sq, idx) => ({
+              id: idx + 1,
+              troopLimit: Math.max(0, Math.floor(numOr(sq.troopLimit ?? sq.baseLimit, 0))),
+              role: ['Leader', 'Joiner', 'Off'].includes(sq.role) ? sq.role : base.squads[idx].role,
+            }));
+          }
+
+          if (parsed.inventory && typeof parsed.inventory === 'object') {
+            TIERS.forEach((t) => {
+              if (parsed.inventory[t]) {
+                base.inventory[t] = {
+                  G: Math.max(0, Math.floor(numOr(parsed.inventory[t].G, 0))),
+                  B: Math.max(0, Math.floor(numOr(parsed.inventory[t].B, 0))),
+                  M: Math.max(0, Math.floor(numOr(parsed.inventory[t].M, 0))),
+                };
+              }
+            });
+          }
+          return base;
+        } catch (e) {
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STATE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage quota errors
+        }
+      }
+
+      function loadSavedLayouts() {
+        try {
+          const raw = localStorage.getItem(LAYOUTS_KEY);
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function persistSavedLayouts() {
+        try {
+          localStorage.setItem(LAYOUTS_KEY, JSON.stringify(savedLayouts));
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
+
+      function numOr(val, fallback) {
+        const n = Number(val);
+        return Number.isFinite(n) ? n : fallback;
+      }
+
+      function formatInt(n) {
+        return Math.round(n || 0).toLocaleString('en-US');
+      }
+
+      function normalizeWeights(gPct, bPct, mPct) {
+        const g = Math.max(0, Number(gPct) || 0);
+        const b = Math.max(0, Number(bPct) || 0);
+        const m = Math.max(0, Number(mPct) || 0);
+        const sum = g + b + m;
+        if (sum <= 0) return { G: 0, B: 0, M: 1 };
+        return { G: g / sum, B: b / sum, M: m / sum };
+      }
+
+      // -------------------------------------------------------------------
+      // 4. LARGEST-REMAINDER INTEGER ALLOCATION (HAMILTON METHOD)
+      // -------------------------------------------------------------------
+      function allocateExactIntegerShares(totalUnits, weights) {
+        const keys = ['G', 'B', 'M'];
+        const raw = {};
+        const floors = {};
+        let floorSum = 0;
+
+        keys.forEach((k) => {
+          const exact = totalUnits * (weights[k] || 0);
+          raw[k] = exact;
+          floors[k] = Math.floor(exact);
+          floorSum += floors[k];
+        });
+
+        const remainder = Math.max(0, totalUnits - floorSum);
+        const sortedByFrac = keys
+          .filter((k) => (weights[k] || 0) > 0)
+          .sort((a, b) => (raw[b] - floors[b]) - (raw[a] - floors[a]));
+
+        for (let i = 0; i < remainder && sortedByFrac.length > 0; i++) {
+          const k = sortedByFrac[i % sortedByFrac.length];
+          floors[k] += 1;
+        }
+
+        return floors;
+      }
+
+      // -------------------------------------------------------------------
+      // 5. CORE TROOP DISTRIBUTION ENGINE (T10–T1 TOP-DOWN CASCADE)
+      // -------------------------------------------------------------------
+      function computeDistribution() {
+        const remClass = { G: 0, B: 0, M: 0 };
+        const remTier = {};
+        TIERS.forEach((t) => {
+          const row = state.inventory[t];
+          remTier[t] = { G: row.G, B: row.B, M: row.M };
+          remClass.G += row.G;
+          remClass.B += row.B;
+          remClass.M += row.M;
+        });
+
+        const totalArmy = remClass.G + remClass.B + remClass.M;
+        const activeLimits = state.squads.map((sq) => (sq.role === 'Off' ? 0 : sq.troopLimit));
+        const squadClassTotals = state.squads.map(() => ({ G: 0, B: 0, M: 0 }));
+
+        // Step A (Leader Squads): Sequential allocation Squad 1 -> Squad 6
+        const leaderWeights = normalizeWeights(state.guardPct, state.bikerPct, state.marksmanPct);
+
+        state.squads.forEach((sq, idx) => {
+          if (sq.role !== 'Leader') return;
+          const cap = activeLimits[idx];
+          const remTotal = remClass.G + remClass.B + remClass.M;
+          if (cap <= 0 || remTotal <= 0) return;
+
+          const desiredTotal = Math.round(totalArmy * (Math.max(0, state.armyPct) / 100));
+          const target = Math.min(cap, desiredTotal, remTotal);
+          if (target <= 0) return;
+
+          const desiredSplit = allocateExactIntegerShares(target, leaderWeights);
+
+          let takeG = Math.min(remClass.G, desiredSplit.G);
+          let takeB = Math.min(remClass.B, desiredSplit.B);
+          let takeM = Math.min(remClass.M, desiredSplit.M);
+
+          // Automatic shortfall backfill priority: Marksman -> Biker -> Guard
+          let shortfall = target - (takeG + takeB + takeM);
+          if (shortfall > 0) {
+            const addM = Math.min(remClass.M - takeM, shortfall);
+            takeM += addM;
+            shortfall -= addM;
+          }
+          if (shortfall > 0) {
+            const addB = Math.min(remClass.B - takeB, shortfall);
+            takeB += addB;
+            shortfall -= addB;
+          }
+          if (shortfall > 0) {
+            const addG = Math.min(remClass.G - takeG, shortfall);
+            takeG += addG;
+            shortfall -= addG;
+          }
+
+          remClass.G -= takeG;
+          remClass.B -= takeB;
+          remClass.M -= takeM;
+          squadClassTotals[idx] = { G: takeG, B: takeB, M: takeM };
+        });
+
+        // Step B (Joiner Squads): Multi-pass water-filling across active Joiner limits
+        const joinerIndices = [];
+        state.squads.forEach((sq, idx) => {
+          if (sq.role === 'Joiner' && activeLimits[idx] > 0) {
+            joinerIndices.push(idx);
+          }
+        });
+
+        const joinPoolTotal = remClass.G + remClass.B + remClass.M;
+        const joinerTarget = {};
+        joinerIndices.forEach((idx) => { joinerTarget[idx] = 0; });
+
+        let remToDistribute = joinPoolTotal;
+        while (remToDistribute > 0) {
+          const uncapped = joinerIndices.filter((idx) => joinerTarget[idx] < activeLimits[idx]);
+          if (uncapped.length === 0) break;
+
+          const baseShare = Math.floor(remToDistribute / uncapped.length);
+          const remainder = remToDistribute % uncapped.length;
+
+          if (baseShare === 0) {
+            for (let i = 0; i < remainder; i++) {
+              const idx = uncapped[i];
+              joinerTarget[idx] += 1;
+            }
+            remToDistribute = 0;
+            break;
+          }
+
+          let distributedThisPass = 0;
+          uncapped.forEach((idx) => {
+            const room = activeLimits[idx] - joinerTarget[idx];
+            const add = Math.min(room, baseShare);
+            joinerTarget[idx] += add;
+            distributedThisPass += add;
+          });
+
+          remToDistribute -= distributedThisPass;
+          if (distributedThisPass === 0) break;
+        }
+
+        if (state.joinerMode === 'custom') {
+          // Custom Joiner % with Marksman -> Biker -> Guard shortfall backfill
+          const joinerWeights = normalizeWeights(
+            state.joinerGuardPct,
+            state.joinerBikerPct,
+            state.joinerMarksmanPct
+          );
+
+          joinerIndices.forEach((idx) => {
+            const need = joinerTarget[idx];
+            const poolNow = remClass.G + remClass.B + remClass.M;
+            if (need <= 0 || poolNow <= 0) return;
+
+            const desiredSplit = allocateExactIntegerShares(need, joinerWeights);
+            let takeG = Math.min(remClass.G, desiredSplit.G);
+            let takeB = Math.min(remClass.B, desiredSplit.B);
+            let takeM = Math.min(remClass.M, desiredSplit.M);
+
+            let shortfall = need - (takeG + takeB + takeM);
+            if (shortfall > 0) {
+              const addM = Math.min(remClass.M - takeM, shortfall);
+              takeM += addM;
+              shortfall -= addM;
+            }
+            if (shortfall > 0) {
+              const addB = Math.min(remClass.B - takeB, shortfall);
+              takeB += addB;
+              shortfall -= addB;
+            }
+            if (shortfall > 0) {
+              const addG = Math.min(remClass.G - takeG, shortfall);
+              takeG += addG;
+              shortfall -= addG;
+            }
+
+            remClass.G -= takeG;
+            remClass.B -= takeB;
+            remClass.M -= takeM;
+            squadClassTotals[idx] = { G: takeG, B: takeB, M: takeM };
+          });
+        } else {
+          // Auto Water-Fill: proportional split from remaining Joiner Pool
+          joinerIndices.forEach((idx) => {
+            const need = joinerTarget[idx];
+            const poolNow = remClass.G + remClass.B + remClass.M;
+            if (need <= 0 || poolNow <= 0) return;
+
+            const propWeights = {
+              G: remClass.G / poolNow,
+              B: remClass.B / poolNow,
+              M: remClass.M / poolNow,
+            };
+
+            const rawAlloc = allocateExactIntegerShares(need, propWeights);
+            let takeG = Math.min(remClass.G, rawAlloc.G);
+            let takeB = Math.min(remClass.B, rawAlloc.B);
+            let takeM = Math.min(remClass.M, rawAlloc.M);
+
+            let diff = need - (takeG + takeB + takeM);
+            while (diff > 0) {
+              const avail = [
+                { k: 'M', rem: remClass.M - takeM },
+                { k: 'B', rem: remClass.B - takeB },
+                { k: 'G', rem: remClass.G - takeG },
+              ].filter((x) => x.rem > 0).sort((a, b) => b.rem - a.rem);
+
+              if (avail.length === 0) break;
+              if (avail[0].k === 'M') takeM += 1;
+              else if (avail[0].k === 'B') takeB += 1;
+              else takeG += 1;
+              diff -= 1;
+            }
+
+            remClass.G -= takeG;
+            remClass.B -= takeB;
+            remClass.M -= takeM;
+            squadClassTotals[idx] = { G: takeG, B: takeB, M: takeM };
+          });
+        }
+
+        // Step C (Tier Cascade T10 -> T1): Sequential across Squad 1 -> Squad 6
+        const squadTiers = state.squads.map(() => {
+          const tMap = {};
+          TIERS.forEach((t) => { tMap[t] = { G: 0, B: 0, M: 0 }; });
+          return tMap;
+        });
+
+        state.squads.forEach((sq, idx) => {
+          CLASSES.forEach((cls) => {
+            let need = squadClassTotals[idx][cls];
+            for (let i = 0; i < TIERS.length; i++) {
+              if (need <= 0) break;
+              const t = TIERS[i];
+              const take = Math.min(remTier[t][cls], need);
+              squadTiers[idx][t][cls] = take;
+              remTier[t][cls] -= take;
+              need -= take;
+            }
+          });
+        });
+
+        const hqTotals = {
+          G: remClass.G,
+          B: remClass.B,
+          M: remClass.M,
+          total: remClass.G + remClass.B + remClass.M,
+        };
+
+        return {
+          totalArmy,
+          activeLimits,
+          squadClassTotals,
+          squadTiers,
+          hqTotals,
+          hqTiers: remTier,
+        };
+      }
+
+      // -------------------------------------------------------------------
+      // 6. QUICK SINGLE-SQUAD % CALCULATOR ENGINE
+      // -------------------------------------------------------------------
+      function computeQuickSingleSquad() {
+        const cap = Math.max(0, Math.floor(state.quickLimit || 0));
+        const weights = normalizeWeights(
+          state.quickGuardPct,
+          state.quickBikerPct,
+          state.quickMarksmanPct
+        );
+
+        if (state.quickMode === 'raw') {
+          const split = allocateExactIntegerShares(cap, weights);
+          return {
+            mode: 'raw',
+            cap,
+            G: split.G,
+            B: split.B,
+            M: split.M,
+            total: split.G + split.B + split.M,
+            tiers: null,
+          };
+        }
+
+        const invCopy = {};
+        let availG = 0, availB = 0, availM = 0;
+        TIERS.forEach((t) => {
+          const r = state.inventory[t];
+          invCopy[t] = { G: r.G, B: r.B, M: r.M };
+          availG += r.G;
+          availB += r.B;
+          availM += r.M;
+        });
+
+        const totalOwned = availG + availB + availM;
+        const target = Math.min(cap, totalOwned);
+        const desired = allocateExactIntegerShares(target, weights);
+
+        let takeG = Math.min(availG, desired.G);
+        let takeB = Math.min(availB, desired.B);
+        let takeM = Math.min(availM, desired.M);
+
+        let shortfall = target - (takeG + takeB + takeM);
+        if (shortfall > 0) {
+          const addM = Math.min(availM - takeM, shortfall);
+          takeM += addM;
+          shortfall -= addM;
+        }
+        if (shortfall > 0) {
+          const addB = Math.min(availB - takeB, shortfall);
+          takeB += addB;
+          shortfall -= addB;
+        }
+        if (shortfall > 0) {
+          const addG = Math.min(availG - takeG, shortfall);
+          takeG += addG;
+          shortfall -= addG;
+        }
+
+        const tiers = {};
+        TIERS.forEach((t) => { tiers[t] = { G: 0, B: 0, M: 0 }; });
+
+        const totalsByClass = { G: takeG, B: takeB, M: takeM };
+        CLASSES.forEach((cls) => {
+          let need = totalsByClass[cls];
+          for (let i = 0; i < TIERS.length; i++) {
+            if (need <= 0) break;
+            const t = TIERS[i];
+            const take = Math.min(invCopy[t][cls], need);
+            tiers[t][cls] = take;
+            invCopy[t][cls] -= take;
+            need -= take;
+          }
+        });
+
+        return {
+          mode: 'inventory',
+          cap,
+          G: takeG,
+          B: takeB,
+          M: takeM,
+          total: takeG + takeB + takeM,
+          tiers,
+        };
+      }
+
+      // -------------------------------------------------------------------
+      // 7. DOM BUILDERS & SYNC HELPERS
+      // -------------------------------------------------------------------
+      function buildStaticLists() {
+        // Section 2: Squad 1–6 Roles & Troop Limits
+        const squadListEl = document.getElementById('squad-limits-list');
+        squadListEl.innerHTML = '';
+
+        state.squads.forEach((sq, idx) => {
+          const row = document.createElement('div');
+          row.className = 'grid grid-cols-[54px_minmax(0,1fr)_68px_54px_62px] gap-1 items-center bg-slatex-950/75 border border-slate-800/80 rounded-xl p-1.5 sm:p-2';
+          row.innerHTML = `
+            <div class="text-xs font-extrabold text-slate-200 pl-0.5 truncate">Squad ${sq.id}</div>
+
+            <div class="min-w-0">
+              <input
+                type="number"
+                data-squad-limit="${idx}"
+                inputmode="numeric"
+                min="0"
+                placeholder="-"
+                value="${sq.troopLimit > 0 ? sq.troopLimit : ''}"
+                aria-label="Squad ${sq.id} Troop Limit"
+                class="w-full bg-slatex-850 border border-slate-700/80 focus:border-amber-400 rounded-lg px-2 py-2 text-xs sm:text-sm font-bold text-white placeholder-slate-500 focus:outline-none tabular-nums"
+              />
+            </div>
+
+            <div>
+              <select
+                data-squad-role="${idx}"
+                aria-label="Squad ${sq.id} Role"
+                class="w-full bg-slatex-850 border border-slate-700/80 focus:border-amber-400 rounded-lg px-1 py-2 text-[11px] sm:text-xs font-bold text-slate-100 focus:outline-none"
+              >
+                <option value="Leader" ${sq.role === 'Leader' ? 'selected' : ''}>Leader</option>
+                <option value="Joiner" ${sq.role === 'Joiner' ? 'selected' : ''}>Joiner</option>
+                <option value="Off" ${sq.role === 'Off' ? 'selected' : ''}>Off</option>
+              </select>
+            </div>
+
+            <div id="sq-assigned-${idx}" class="text-right text-xs sm:text-sm font-extrabold text-white tabular-nums truncate">
+              0
+            </div>
+
+            <div id="sq-split-${idx}" class="text-right text-[10px] sm:text-[11px] font-semibold text-slate-400 tabular-nums truncate">
+              -
+            </div>
+          `;
+          squadListEl.appendChild(row);
+        });
+
+        // Section 3: Troop Inventory T10 -> T1 (Guard | Biker | Marksman | Total)
+        const invRowsEl = document.getElementById('inventory-rows');
+        invRowsEl.innerHTML = '';
+
+        TIERS.forEach((t) => {
+          const row = document.createElement('div');
+          row.id = `inv-row-${t}`;
+          row.className = 'grid grid-cols-[32px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_52px] gap-1 items-center bg-slatex-950/65 border border-slate-800/70 rounded-xl px-1.5 py-1.5';
+
+          const gVal = state.inventory[t].G;
+          const bVal = state.inventory[t].B;
+          const mVal = state.inventory[t].M;
+
+          row.innerHTML = `
+            <div class="text-xs font-extrabold text-slate-300 pl-0.5">T${t}</div>
+
+            <input
+              type="number"
+              data-inv-tier="${t}"
+              data-inv-class="G"
+              inputmode="numeric"
+              min="0"
+              placeholder="-"
+              value="${gVal > 0 ? gVal : ''}"
+              aria-label="Tier ${t} Guard"
+              class="w-full min-w-0 bg-slatex-850/90 border border-sky-500/20 focus:border-sky-400 rounded-lg px-1 py-1.5 text-center text-xs sm:text-sm font-bold text-sky-100 placeholder-slate-600 focus:outline-none tabular-nums"
+            />
+
+            <input
+              type="number"
+              data-inv-tier="${t}"
+              data-inv-class="B"
+              inputmode="numeric"
+              min="0"
+              placeholder="-"
+              value="${bVal > 0 ? bVal : ''}"
+              aria-label="Tier ${t} Biker"
+              class="w-full min-w-0 bg-slatex-850/90 border border-amber-500/20 focus:border-amber-400 rounded-lg px-1 py-1.5 text-center text-xs sm:text-sm font-bold text-amber-100 placeholder-slate-600 focus:outline-none tabular-nums"
+            />
+
+            <input
+              type="number"
+              data-inv-tier="${t}"
+              data-inv-class="M"
+              inputmode="numeric"
+              min="0"
+              placeholder="-"
+              value="${mVal > 0 ? mVal : ''}"
+              aria-label="Tier ${t} Marksman"
+              class="w-full min-w-0 bg-slatex-850/90 border border-emerald-500/20 focus:border-emerald-400 rounded-lg px-1 py-1.5 text-center text-xs sm:text-sm font-bold text-emerald-100 placeholder-slate-600 focus:outline-none tabular-nums"
+            />
+
+            <div id="inv-row-total-${t}" class="text-xs font-bold text-slate-300 text-right tabular-nums truncate">-</div>
+          `;
+          invRowsEl.appendChild(row);
+        });
+      }
+
+      function syncInputsFromState() {
+        document.getElementById('input-army-pct').value = state.armyPct;
+        document.getElementById('input-guard-pct').value = state.guardPct;
+        document.getElementById('input-biker-pct').value = state.bikerPct;
+        document.getElementById('input-marksman-pct').value = state.marksmanPct;
+
+        document.getElementById('input-joiner-guard-pct').value = state.joinerGuardPct;
+        document.getElementById('input-joiner-biker-pct').value = state.joinerBikerPct;
+        document.getElementById('input-joiner-marksman-pct').value = state.joinerMarksmanPct;
+
+        // Joiner Squad Mode Toggle UI
+        const isCustomJoiner = state.joinerMode === 'custom';
+        const btnWater = document.getElementById('btn-joiner-mode-waterfill');
+        const btnCustom = document.getElementById('btn-joiner-mode-custom');
+        const customPanel = document.getElementById('custom-joiner-panel');
+        const joinerDesc = document.getElementById('joiner-mode-desc');
+
+        if (isCustomJoiner) {
+          btnCustom.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950 shadow-xs';
+          btnWater.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-slate-200';
+          customPanel.classList.remove('hidden');
+          joinerDesc.textContent = 'Applies fixed Guard / Biker / Marksman % to all Joiner squads';
+        } else {
+          btnWater.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950 shadow-xs';
+          btnCustom.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-slate-200';
+          customPanel.classList.add('hidden');
+          joinerDesc.textContent = 'Balances remaining troops evenly across active Joiner squads';
+        }
+
+        // Quick Single-Squad % Calculator Accordion & Inputs
+        const quickBody = document.getElementById('quick-calc-body');
+        const quickChevron = document.getElementById('quick-calc-chevron');
+        const quickBadge = document.getElementById('quick-calc-badge');
+        const quickToggleBtn = document.getElementById('btn-toggle-quick-calc');
+
+        quickToggleBtn.setAttribute('aria-expanded', String(state.quickOpen));
+        if (state.quickOpen) {
+          quickBody.classList.remove('hidden');
+          quickChevron.style.transform = 'rotate(180deg)';
+          quickBadge.textContent = 'Hide';
+        } else {
+          quickBody.classList.add('hidden');
+          quickChevron.style.transform = 'rotate(0deg)';
+          quickBadge.textContent = 'Open';
+        }
+
+        const btnQuickRaw = document.getElementById('btn-quick-mode-raw');
+        const btnQuickInv = document.getElementById('btn-quick-mode-inv');
+        if (state.quickMode === 'inventory') {
+          btnQuickInv.className = 'px-2 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition bg-amber-500/20 text-amber-200 border border-amber-500/35';
+          btnQuickRaw.className = 'px-2 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition text-slate-400 hover:text-slate-200 border border-transparent';
+        } else {
+          btnQuickRaw.className = 'px-2 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition bg-amber-500/20 text-amber-200 border border-amber-500/35';
+          btnQuickInv.className = 'px-2 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition text-slate-400 hover:text-slate-200 border border-transparent';
+        }
+
+        document.getElementById('input-quick-limit').value = state.quickLimit > 0 ? state.quickLimit : '';
+        document.getElementById('input-quick-guard').value = state.quickGuardPct;
+        document.getElementById('input-quick-biker').value = state.quickBikerPct;
+        document.getElementById('input-quick-marksman').value = state.quickMarksmanPct;
+
+        // Squad 1–6 inputs
+        state.squads.forEach((sq, idx) => {
+          const limInput = document.querySelector(`[data-squad-limit="${idx}"]`);
+          const roleSel = document.querySelector(`[data-squad-role="${idx}"]`);
+          if (limInput) limInput.value = sq.troopLimit > 0 ? sq.troopLimit : '';
+          if (roleSel) roleSel.value = sq.role;
+        });
+
+        // Inventory inputs
+        TIERS.forEach((t) => {
+          CLASSES.forEach((cls) => {
+            const inp = document.querySelector(`[data-inv-tier="${t}"][data-inv-class="${cls}"]`);
+            if (inp) {
+              const v = state.inventory[t][cls];
+              inp.value = v > 0 ? v : '';
+            }
+          });
+        });
+
+        document.getElementById('btn-toggle-empty-tiers').textContent =
+          state.hideEmptyInventory ? 'Show All' : 'Hide Empty';
+
+        document.getElementById('btn-toggle-squad-tiers').textContent =
+          state.showAllSquadTiers ? 'Active Tiers Only' : 'Show All Tiers';
+
+        // Section 5 Filter Tabs
+        syncRulesTabUI();
+      }
+
+      function syncRulesTabUI() {
+        const tab = state.rulesTab;
+        const vaultCard = document.getElementById('rules-card-vault');
+        const mafiaCard = document.getElementById('rules-card-mafia');
+
+        if (tab === 'vault') {
+          vaultCard.classList.remove('hidden');
+          mafiaCard.classList.add('hidden');
+        } else if (tab === 'mafia') {
+          vaultCard.classList.add('hidden');
+          mafiaCard.classList.remove('hidden');
+        } else {
+          vaultCard.classList.remove('hidden');
+          mafiaCard.classList.remove('hidden');
+        }
+
+        document.querySelectorAll('[data-rules-tab]').forEach((btn) => {
+          const isActive = btn.getAttribute('data-rules-tab') === tab;
+          btn.setAttribute('aria-selected', String(isActive));
+          btn.className = isActive
+            ? 'px-2 py-1.5 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950 shadow-xs'
+            : 'px-2 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-slate-200';
+        });
+      }
+
+      function refreshLayoutDropdown(selectedName = '') {
+        const select = document.getElementById('load-layout-select');
+        const deleteBtn = document.getElementById('btn-delete-layout');
+        const names = Object.keys(savedLayouts).sort((a, b) => a.localeCompare(b));
+
+        select.innerHTML = '';
+        const defaultOpt = document.createElement('option');
+        defaultOpt.value = '';
+        defaultOpt.textContent = names.length === 0
+          ? '-- Select a saved layout --'
+          : `-- Select a saved layout (${names.length}) --`;
+        select.appendChild(defaultOpt);
+
+        names.forEach((name) => {
+          const opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          if (name === selectedName) opt.selected = true;
+          select.appendChild(opt);
+        });
+
+        // Show Delete button ONLY when a saved layout is selected
+        if (select.value) {
+          deleteBtn.classList.remove('hidden');
+        } else {
+          deleteBtn.classList.add('hidden');
+        }
+      }
+
+      function formatPctSum(sum) {
+        return Number.isInteger(Math.round(sum * 100) / 100)
+          ? Math.round(sum).toString()
+          : sum.toFixed(1);
+      }
+
+      // -------------------------------------------------------------------
+      // 8. RENDER ALL UI SECTIONS FROM COMPUTED DISTRIBUTION
+      // -------------------------------------------------------------------
+      function renderAll() {
+        const res = computeDistribution();
+
+        const sharePreview = document.getElementById('share-code-preview');
+        if (sharePreview) {
+          sharePreview.value = generateShareCodeString();
+        }
+
+        // 8A. Leader Class Mix Check Pill
+        const mixSum = state.guardPct + state.bikerPct + state.marksmanPct;
+        const mixBadge = document.getElementById('class-mix-badge');
+        if (Math.abs(mixSum - 100) <= 0.01) {
+          mixBadge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0';
+          mixBadge.textContent = '✓ 100% Valid';
+        } else {
+          mixBadge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35 shrink-0';
+          mixBadge.textContent = `⚠️ Total: ${formatPctSum(mixSum)}% (Must equal 100%)`;
+        }
+
+        // 8B. Custom Joiner % Check Badge
+        const jMixSum = state.joinerGuardPct + state.joinerBikerPct + state.joinerMarksmanPct;
+        const jMixBadge = document.getElementById('joiner-mix-badge');
+        if (Math.abs(jMixSum - 100) <= 0.01) {
+          jMixBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0';
+          jMixBadge.textContent = '✓ 100% Valid';
+        } else {
+          jMixBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35 shrink-0';
+          jMixBadge.textContent = `⚠️ Total: ${formatPctSum(jMixSum)}% (Must equal 100%)`;
+        }
+
+        // 8C. Section 2: Squad Roles, Troop Limits & Summary Footer
+        let leaderCount = 0;
+        let joinerCount = 0;
+        let totalTroopLimit = 0;
+        let totalDeployedG = 0;
+        let totalDeployedB = 0;
+        let totalDeployedM = 0;
+
+        state.squads.forEach((sq, idx) => {
+          if (sq.role === 'Leader') leaderCount++;
+          else if (sq.role === 'Joiner') joinerCount++;
+
+          const activeCap = res.activeLimits[idx];
+          totalTroopLimit += activeCap;
+
+          const cls = res.squadClassTotals[idx];
+          const sqTotal = cls.G + cls.B + cls.M;
+          totalDeployedG += cls.G;
+          totalDeployedB += cls.B;
+          totalDeployedM += cls.M;
+
+          const assignedEl = document.getElementById(`sq-assigned-${idx}`);
+          const splitEl = document.getElementById(`sq-split-${idx}`);
+
+          if (sq.role === 'Off') {
+            assignedEl.textContent = '-';
+            assignedEl.className = 'text-right text-xs sm:text-sm font-bold text-slate-500 truncate';
+            splitEl.textContent = '-';
+          } else {
+            assignedEl.textContent = formatInt(sqTotal);
+            assignedEl.className = 'text-right text-xs sm:text-sm font-extrabold text-white tabular-nums truncate';
+            if (sqTotal > 0) {
+              const pG = Math.round((cls.G / sqTotal) * 100);
+              const pB = Math.round((cls.B / sqTotal) * 100);
+              const pM = Math.max(0, 100 - pG - pB);
+              splitEl.textContent = `${pG}/${pB}/${pM}%`;
+            } else {
+              splitEl.textContent = '-';
+            }
+          }
+        });
+
+        const totalDeployed = totalDeployedG + totalDeployedB + totalDeployedM;
+        const mixLabel = `${leaderCount}L / ${joinerCount}J`;
+        document.getElementById('active-mix-pill').textContent = mixLabel;
+        document.getElementById('footer-role-mix').textContent = mixLabel;
+        document.getElementById('total-troop-limit-text').textContent = `Total Active Troop Limit: ${formatInt(totalTroopLimit)}`;
+        document.getElementById('total-deployed-count').textContent = formatInt(totalDeployed);
+
+        if (totalDeployed > 0) {
+          const tG = Math.round((totalDeployedG / totalDeployed) * 100);
+          const tB = Math.round((totalDeployedB / totalDeployed) * 100);
+          const tM = Math.max(0, 100 - tG - tB);
+          document.getElementById('total-deployed-split').textContent = `G/B/M: ${tG}/${tB}/${tM}%`;
+        } else {
+          document.getElementById('total-deployed-split').textContent = 'G/B/M: -';
+        }
+
+        // 8D. Quick Single-Squad % Calculator
+        renderQuickCalculator();
+
+        // 8E. Section 3: Troop Inventory Totals & Empty Tier Collapsing
+        let invG = 0, invB = 0, invM = 0;
+        let visibleTierCount = 0;
+
+        TIERS.forEach((t) => {
+          const r = state.inventory[t];
+          const rowSum = r.G + r.B + r.M;
+          invG += r.G;
+          invB += r.B;
+          invM += r.M;
+
+          const rowEl = document.getElementById(`inv-row-${t}`);
+          const sumEl = document.getElementById(`inv-row-total-${t}`);
+          sumEl.textContent = rowSum > 0 ? formatInt(rowSum) : '-';
+
+          if (state.hideEmptyInventory && rowSum === 0) {
+            rowEl.classList.add('hidden');
+          } else {
+            rowEl.classList.remove('hidden');
+            visibleTierCount++;
+          }
+        });
+
+        if (state.hideEmptyInventory && visibleTierCount === 0) {
+          TIERS.forEach((t) => {
+            const el = document.getElementById(`inv-row-${t}`);
+            if (el) el.classList.remove('hidden');
+          });
+        }
+
+        document.getElementById('inv-total-G').textContent = formatInt(invG);
+        document.getElementById('inv-total-B').textContent = formatInt(invB);
+        document.getElementById('inv-total-M').textContent = formatInt(invM);
+        document.getElementById('inv-total-all').textContent = formatInt(res.totalArmy);
+
+        // 8F. Section 4: Squad Formation Cards (Squad 1–6)
+        const formationsContainer = document.getElementById('squad-formations-list');
+        formationsContainer.innerHTML = '';
+
+        state.squads.forEach((sq, idx) => {
+          const activeCap = res.activeLimits[idx];
+          const cls = res.squadClassTotals[idx];
+          const sqTotal = cls.G + cls.B + cls.M;
+          const tiersData = res.squadTiers[idx];
+
+          let roleBadgeHtml = '';
+          if (sq.role === 'Leader') {
+            roleBadgeHtml = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">Leader</span>`;
+          } else if (sq.role === 'Joiner') {
+            roleBadgeHtml = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Joiner</span>`;
+          } else {
+            roleBadgeHtml = `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-800 text-slate-400 border border-slate-700">Off</span>`;
+          }
+
+          let splitText = '-';
+          if (sqTotal > 0) {
+            const pG = Math.round((cls.G / sqTotal) * 100);
+            const pB = Math.round((cls.B / sqTotal) * 100);
+            const pM = Math.max(0, 100 - pG - pB);
+            splitText = `${pG}/${pB}/${pM}%`;
+          }
+
+          const card = document.createElement('div');
+          card.className = `bg-slatex-900 border ${sq.role === 'Off' ? 'border-slate-800/60 opacity-75' : 'border-slate-800/95'} rounded-2xl p-3 sm:p-4 shadow-lg space-y-2.5`;
+
+          const headerHtml = `
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                <span class="text-sm font-extrabold text-white shrink-0">Squad ${sq.id}</span>
+                ${roleBadgeHtml}
+                <span class="text-[11px] font-semibold text-slate-400 truncate">${splitText}</span>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <div class="text-right">
+                  <span class="text-xs sm:text-sm font-extrabold text-white tabular-nums">${formatInt(sqTotal)}</span>
+                  <span class="text-[11px] text-slate-500 tabular-nums">/ ${formatInt(activeCap)}</span>
+                </div>
+                <button
+                  type="button"
+                  data-copy-squad="${idx}"
+                  ${sqTotal === 0 ? 'disabled' : ''}
+                  class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-35 disabled:pointer-events-none text-slate-200 border border-slate-700 text-[11px] font-semibold transition"
+                >
+                  <svg class="w-3 h-3 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                  <span>Copy Squad</span>
+                </button>
+              </div>
+            </div>
+          `;
+
+          let bodyHtml = '';
+          if (sq.role === 'Off' || sqTotal === 0) {
+            bodyHtml = `
+              <div class="bg-slatex-950/60 border border-slate-800/70 rounded-xl py-2.5 px-3 text-center text-xs text-slate-500 font-medium">
+                ${sq.role === 'Off' ? 'Queue turned Off (-)' : 'No troops assigned (-)'}
+              </div>
+            `;
+          } else {
+            const rowsToRender = state.showAllSquadTiers
+              ? TIERS
+              : TIERS.filter((t) => (tiersData[t].G + tiersData[t].B + tiersData[t].M) > 0);
+
+            const tierRowsHtml = rowsToRender.map((t) => {
+              const td = tiersData[t];
+              const rTot = td.G + td.B + td.M;
+              return `
+                <div class="grid grid-cols-[32px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_52px] gap-1 px-2 py-1.5 text-xs tabular-nums border-t border-slate-800/60 first:border-t-0">
+                  <div class="font-bold text-slate-400">T${t}</div>
+                  <div class="text-center font-semibold ${td.G > 0 ? 'text-sky-300' : 'text-slate-600'}">${td.G > 0 ? formatInt(td.G) : '-'}</div>
+                  <div class="text-center font-semibold ${td.B > 0 ? 'text-amber-300' : 'text-slate-600'}">${td.B > 0 ? formatInt(td.B) : '-'}</div>
+                  <div class="text-center font-semibold ${td.M > 0 ? 'text-emerald-300' : 'text-slate-600'}">${td.M > 0 ? formatInt(td.M) : '-'}</div>
+                  <div class="text-right font-bold text-slate-200">${rTot > 0 ? formatInt(rTot) : '-'}</div>
+                </div>
+              `;
+            }).join('');
+
+            bodyHtml = `
+              <div class="bg-slatex-950/80 border border-slate-800/80 rounded-xl overflow-hidden">
+                <div class="grid grid-cols-[32px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_52px] gap-1 px-2 py-1.5 bg-slatex-850/90 text-[10px] font-bold uppercase tracking-wider">
+                  <div class="text-slate-400">Tier</div>
+                  <div class="text-sky-400 text-center">Guard</div>
+                  <div class="text-amber-400 text-center">Biker</div>
+                  <div class="text-emerald-400 text-center">Marksman</div>
+                  <div class="text-slate-400 text-right">Total</div>
+                </div>
+                ${tierRowsHtml}
+                <div class="grid grid-cols-[32px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_52px] gap-1 px-2 py-1.5 bg-slate-900/95 border-t border-slate-700/80 text-xs font-extrabold tabular-nums">
+                  <div class="text-slate-300">Total</div>
+                  <div class="text-sky-300 text-center">${cls.G > 0 ? formatInt(cls.G) : '-'}</div>
+                  <div class="text-amber-300 text-center">${cls.B > 0 ? formatInt(cls.B) : '-'}</div>
+                  <div class="text-emerald-300 text-center">${cls.M > 0 ? formatInt(cls.M) : '-'}</div>
+                  <div class="text-white text-right">${formatInt(sqTotal)}</div>
+                </div>
+              </div>
+            `;
+          }
+
+          card.innerHTML = headerHtml + bodyHtml;
+          formationsContainer.appendChild(card);
+        });
+
+        // 8G. Left in HQ (Unassigned) Summary Card
+        const hqCard = document.getElementById('left-in-hq-card');
+        const hq = res.hqTotals;
+
+        if (res.totalArmy === 0) {
+          hqCard.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-bold text-slate-300">Left in HQ (Unassigned)</span>
+              <span class="text-xs font-semibold text-slate-500">Enter troops above</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 text-center bg-slatex-950/70 border border-slate-800/80 rounded-xl p-2 text-xs tabular-nums">
+              <div><div class="text-[10px] text-sky-400 font-bold">Guard</div><div class="font-bold text-slate-500">0</div></div>
+              <div><div class="text-[10px] text-amber-400 font-bold">Biker</div><div class="font-bold text-slate-500">0</div></div>
+              <div><div class="text-[10px] text-emerald-400 font-bold">Marksman</div><div class="font-bold text-slate-500">0</div></div>
+              <div><div class="text-[10px] text-slate-400 font-bold">Total</div><div class="font-bold text-slate-500">0</div></div>
+            </div>
+          `;
+        } else if (hq.total === 0) {
+          hqCard.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-bold text-white">Left in HQ (Unassigned)</span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
+                ✓ 100% Deployed (0 Left)
+              </span>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 text-center bg-slatex-950/70 border border-slate-800/80 rounded-xl p-2 text-xs tabular-nums">
+              <div><div class="text-[10px] text-sky-400 font-bold">Guard</div><div class="font-bold text-slate-400">0</div></div>
+              <div><div class="text-[10px] text-amber-400 font-bold">Biker</div><div class="font-bold text-slate-400">0</div></div>
+              <div><div class="text-[10px] text-emerald-400 font-bold">Marksman</div><div class="font-bold text-slate-400">0</div></div>
+              <div><div class="text-[10px] text-slate-400 font-bold">Total</div><div class="font-bold text-emerald-300">0</div></div>
+            </div>
+          `;
+        } else {
+          const activeHqTiers = TIERS.filter((t) => (res.hqTiers[t].G + res.hqTiers[t].B + res.hqTiers[t].M) > 0);
+          const hqRowsHtml = activeHqTiers.map((t) => {
+            const ht = res.hqTiers[t];
+            const rTot = ht.G + ht.B + ht.M;
+            return `
+              <div class="grid grid-cols-[32px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_52px] gap-1 px-2 py-1.5 text-xs tabular-nums border-t border-slate-800/60 first:border-t-0">
+                <div class="font-bold text-slate-400">T${t}</div>
+                <div class="text-center font-semibold ${ht.G > 0 ? 'text-sky-300' : 'text-slate-600'}">${ht.G > 0 ? formatInt(ht.G) : '-'}</div>
+                <div class="text-center font-semibold ${ht.B > 0 ? 'text-amber-300' : 'text-slate-600'}">${ht.B > 0 ? formatInt(ht.B) : '-'}</div>
+                <div class="text-center font-semibold ${ht.M > 0 ? 'text-emerald-300' : 'text-slate-600'}">${ht.M > 0 ? formatInt(ht.M) : '-'}</div>
+                <div class="text-right font-bold text-slate-200">${formatInt(rTot)}</div>
+              </div>
+            `;
+          }).join('');
+
+          hqCard.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-white">Left in HQ (Unassigned)</h3>
+                <p class="text-[11px] text-slate-400">Lowest tiers remain in HQ when active Troop Limits are full</p>
+              </div>
+              <span class="text-sm font-extrabold text-amber-300 tabular-nums shrink-0">${formatInt(hq.total)}</span>
+            </div>
+
+            <div class="bg-slatex-950/80 border border-slate-800/80 rounded-xl overflow-hidden">
+              <div class="grid grid-cols-[32px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_52px] gap-1 px-2 py-1.5 bg-slatex-850/90 text-[10px] font-bold uppercase tracking-wider">
+                <div class="text-slate-400">Tier</div>
+                <div class="text-sky-400 text-center">Guard</div>
+                <div class="text-amber-400 text-center">Biker</div>
+                <div class="text-emerald-400 text-center">Marksman</div>
+                <div class="text-slate-400 text-right">Total</div>
+              </div>
+              ${hqRowsHtml}
+              <div class="grid grid-cols-[32px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_52px] gap-1 px-2 py-1.5 bg-slate-900/95 border-t border-slate-700/80 text-xs font-extrabold tabular-nums">
+                <div class="text-slate-300">Total</div>
+                <div class="text-sky-300 text-center">${formatInt(hq.G)}</div>
+                <div class="text-amber-300 text-center">${formatInt(hq.B)}</div>
+                <div class="text-emerald-300 text-center">${formatInt(hq.M)}</div>
+                <div class="text-amber-300 text-right">${formatInt(hq.total)}</div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      // Render Quick Single-Squad % Calculator Pills, Badge & Result Panel
+      function renderQuickCalculator() {
+        const pillsEl = document.getElementById('quick-squad-pills');
+        const activeSquads = state.squads.filter((sq) => sq.troopLimit > 0);
+        if (activeSquads.length === 0) {
+          pillsEl.innerHTML = `<span class="text-[11px] text-slate-500">Tip: Enter Troop Limits in Section 2 to enable S1–S6 quick-fill pills.</span>`;
+        } else {
+          pillsEl.innerHTML = `<span class="text-[10px] font-semibold text-slate-400 mr-0.5">Pull Limit:</span>` +
+            activeSquads.map((sq) => `
+              <button
+                type="button"
+                data-quick-fill-limit="${sq.troopLimit}"
+                class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-amber-200 border border-slate-700 tabular-nums transition"
+              >
+                S${sq.id}: ${formatInt(sq.troopLimit)}
+              </button>
+            `).join('');
+        }
+
+        const qSum = state.quickGuardPct + state.quickBikerPct + state.quickMarksmanPct;
+        const qBadge = document.getElementById('quick-mix-badge');
+        if (Math.abs(qSum - 100) <= 0.01) {
+          qBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0';
+          qBadge.textContent = '✓ 100% Valid';
+        } else {
+          qBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35 shrink-0';
+          qBadge.textContent = `⚠️ Total: ${formatPctSum(qSum)}% (Must equal 100%)`;
+        }
+
+        const qRes = computeQuickSingleSquad();
+        const resultEl = document.getElementById('quick-calc-result');
+
+        let tierTableHtml = '';
+        if (qRes.mode === 'inventory' && qRes.tiers) {
+          const activeTiers = TIERS.filter((t) => (qRes.tiers[t].G + qRes.tiers[t].B + qRes.tiers[t].M) > 0);
+          if (activeTiers.length > 0) {
+            const rows = activeTiers.map((t) => {
+              const td = qRes.tiers[t];
+              const rowTot = td.G + td.B + td.M;
+              return `
+                <div class="grid grid-cols-[32px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_52px] gap-1 px-2 py-1 text-[11px] tabular-nums border-t border-slate-800/60 first:border-t-0">
+                  <div class="font-bold text-slate-400">T${t}</div>
+                  <div class="text-center font-semibold ${td.G > 0 ? 'text-sky-300' : 'text-slate-600'}">${td.G > 0 ? formatInt(td.G) : '-'}</div>
+                  <div class="text-center font-semibold ${td.B > 0 ? 'text-amber-300' : 'text-slate-600'}">${td.B > 0 ? formatInt(td.B) : '-'}</div>
+                  <div class="text-center font-semibold ${td.M > 0 ? 'text-emerald-300' : 'text-slate-600'}">${td.M > 0 ? formatInt(td.M) : '-'}</div>
+                  <div class="text-right font-bold text-slate-200">${formatInt(rowTot)}</div>
+                </div>
+              `;
+            }).join('');
+
+            tierTableHtml = `
+              <div class="bg-slatex-900 border border-slate-800 rounded-lg overflow-hidden mt-2">
+                <div class="grid grid-cols-[32px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_52px] gap-1 px-2 py-1 bg-slatex-850 text-[10px] font-bold uppercase tracking-wider">
+                  <div class="text-slate-400">Tier</div>
+                  <div class="text-sky-400 text-center">Guard</div>
+                  <div class="text-amber-400 text-center">Biker</div>
+                  <div class="text-emerald-400 text-center">Marksman</div>
+                  <div class="text-slate-400 text-right">Total</div>
+                </div>
+                ${rows}
+              </div>
+            `;
+          } else {
+            tierTableHtml = `
+              <p class="text-[11px] text-slate-500 text-center pt-1">
+                ${qRes.cap === 0 ? 'Enter a Troop Limit above to calculate.' : 'No troops entered in Section 3 inventory yet.'}
+              </p>
+            `;
+          }
+        }
+
+        resultEl.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-amber-200">
+              ${qRes.mode === 'inventory' ? 'Inventory Match (T10–T1)' : 'Raw Percentage Split'}
+            </span>
+            <button
+              type="button"
+              id="btn-copy-quick"
+              ${qRes.total === 0 ? 'disabled' : ''}
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 disabled:opacity-35 disabled:pointer-events-none text-amber-200 border border-amber-500/35 text-[11px] font-bold transition"
+            >
+              <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+              </svg>
+              <span>Copy</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5 text-center bg-slatex-900 border border-slate-800 rounded-lg p-2 text-xs tabular-nums">
+            <div>
+              <div class="text-[10px] font-bold text-sky-400">Guard</div>
+              <div class="font-extrabold text-sky-200 mt-0.5">${formatInt(qRes.G)}</div>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold text-amber-400">Biker</div>
+              <div class="font-extrabold text-amber-200 mt-0.5">${formatInt(qRes.B)}</div>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold text-emerald-400">Marksman</div>
+              <div class="font-extrabold text-emerald-200 mt-0.5">${formatInt(qRes.M)}</div>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold text-slate-400">Total</div>
+              <div class="font-extrabold text-white mt-0.5">${formatInt(qRes.total)}</div>
+            </div>
+          </div>
+          ${tierTableHtml}
+        `;
+      }
+
+      // -------------------------------------------------------------------
+      // 9. CLIPBOARD & TOAST UTILITIES (Zero browser alert() / confirm())
+      // -------------------------------------------------------------------
+      function copyTextToClipboard(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, ta.value.length);
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return ok;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      let toastTimer = null;
+      function showToast(message, isError = false) {
+        const container = document.getElementById('toast-container');
+        container.innerHTML = `
+          <div class="toast-animate px-4 py-2.5 rounded-full shadow-2xl border text-xs font-bold whitespace-nowrap ${
+            isError
+              ? 'bg-rose-950/95 border-rose-500/50 text-rose-200'
+              : 'bg-slate-900/95 border-amber-500/40 text-white'
+          }">
+            ${message}
+          </div>
+        `;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          container.innerHTML = '';
+        }, 2600);
+      }
+
+      // -------------------------------------------------------------------
+      // 10. LAYOUT SAVE / LOAD / SHARE CODE / STANDALONE HTML EXPORT
+      // -------------------------------------------------------------------
+      function extractLayoutPayload() {
+        return {
+          a: state.armyPct,
+          g: state.guardPct,
+          k: state.bikerPct,
+          m: state.marksmanPct,
+          jm: state.joinerMode,
+          jg: state.joinerGuardPct,
+          jk: state.joinerBikerPct,
+          jmk: state.joinerMarksmanPct,
+          s: state.squads.map((sq) => [sq.troopLimit, sq.role]),
+        };
+      }
+
+      function generateShareCodeString() {
+        try {
+          const json = JSON.stringify(extractLayoutPayload());
+          return 'PC2:' + btoa(encodeURIComponent(json));
+        } catch (err) {
+          return '';
+        }
+      }
+
+      function applyLayoutPayload(payload) {
+        if (!payload || typeof payload !== 'object') return false;
+        state.armyPct = numOr(payload.a, 30);
+        state.guardPct = numOr(payload.g, 10);
+        state.bikerPct = numOr(payload.k, 20);
+        state.marksmanPct = numOr(payload.m, 70);
+
+        state.joinerMode = payload.jm === 'custom' ? 'custom' : 'waterfill';
+        state.joinerGuardPct = numOr(payload.jg, 10);
+        state.joinerBikerPct = numOr(payload.jk, 20);
+        state.joinerMarksmanPct = numOr(payload.jmk, 70);
+
+        if (Array.isArray(payload.s) && payload.s.length === 6) {
+          state.squads = payload.s.map((pair, idx) => ({
+            id: idx + 1,
+            troopLimit: Math.max(0, Math.floor(numOr(pair[0], 0))),
+            role: ['Leader', 'Joiner', 'Off'].includes(pair[1]) ? pair[1] : 'Off',
+          }));
+        }
+        saveState();
+        syncInputsFromState();
+        renderAll();
+        return true;
+      }
+
+      function downloadStandaloneHtml() {
+        try {
+          const clone = document.documentElement.cloneNode(true);
+          const clearIds = [
+            'squad-limits-list',
+            'inventory-rows',
+            'squad-formations-list',
+            'left-in-hq-card',
+            'quick-calc-result',
+            'quick-squad-pills',
+            'toast-container'
+          ];
+          clearIds.forEach((id) => {
+            const el = clone.querySelector(`#${id}`);
+            if (el) el.innerHTML = '';
+          });
+
+          const sel = clone.querySelector('#load-layout-select');
+          if (sel) sel.innerHTML = '<option value="">-- Select a saved layout --</option>';
+
+          const delBtn = clone.querySelector('#btn-delete-layout');
+          if (delBtn) delBtn.classList.add('hidden');
+
+          const clearModal = clone.querySelector('#clear-inv-modal');
+          if (clearModal) clearModal.classList.add('hidden');
+
+          const importDrawer = clone.querySelector('#import-drawer');
+          if (importDrawer) importDrawer.classList.add('hidden');
+
+          const quickBody = clone.querySelector('#quick-calc-body');
+          if (quickBody) quickBody.classList.add('hidden');
+
+          const htmlString = '<!DOCTYPE html>\n' + clone.outerHTML;
+          const blob = new Blob([htmlString], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'police-chief-troop-calculator.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('Downloaded police-chief-troop-calculator.html');
+        } catch (err) {
+          showToast('Unable to download file in this preview', true);
+        }
+      }
+
+      // -------------------------------------------------------------------
+      // 11. EVENT LISTENERS
+      // -------------------------------------------------------------------
+      function bindEvents() {
+        // Section 1 Percentage Inputs
+        const pctBindings = [
+          { id: 'input-army-pct', key: 'armyPct' },
+          { id: 'input-guard-pct', key: 'guardPct' },
+          { id: 'input-biker-pct', key: 'bikerPct' },
+          { id: 'input-marksman-pct', key: 'marksmanPct' },
+          { id: 'input-joiner-guard-pct', key: 'joinerGuardPct' },
+          { id: 'input-joiner-biker-pct', key: 'joinerBikerPct' },
+          { id: 'input-joiner-marksman-pct', key: 'joinerMarksmanPct' },
+        ];
+
+        pctBindings.forEach(({ id, key }) => {
+          const el = document.getElementById(id);
+          el.addEventListener('input', () => {
+            const raw = el.value.trim();
+            const val = raw === '' ? 0 : Math.min(100, Math.max(0, Number(raw) || 0));
+            state[key] = val;
+            saveState();
+            renderAll();
+          });
+        });
+
+        // Leader Class Split Presets
+        document.querySelectorAll('[data-leader-preset]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const [g, b, m] = btn.getAttribute('data-leader-preset').split(',').map(Number);
+            state.guardPct = g;
+            state.bikerPct = b;
+            state.marksmanPct = m;
+            saveState();
+            syncInputsFromState();
+            renderAll();
+          });
+        });
+
+        // Joiner Squad Mode Toggle
+        document.getElementById('btn-joiner-mode-waterfill').addEventListener('click', () => {
+          state.joinerMode = 'waterfill';
+          saveState();
+          syncInputsFromState();
+          renderAll();
+        });
+
+        document.getElementById('btn-joiner-mode-custom').addEventListener('click', () => {
+          state.joinerMode = 'custom';
+          saveState();
+          syncInputsFromState();
+          renderAll();
+        });
+
+        // Custom Joiner % Presets
+        document.getElementById('custom-joiner-panel').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-joiner-preset]');
+          if (!btn) return;
+          const [g, b, m] = btn.getAttribute('data-joiner-preset').split(',').map(Number);
+          state.joinerGuardPct = g;
+          state.joinerBikerPct = b;
+          state.joinerMarksmanPct = m;
+          saveState();
+          syncInputsFromState();
+          renderAll();
+        });
+
+        // Section 2 Squad Troop Limits & Roles (Delegated)
+        const squadListEl = document.getElementById('squad-limits-list');
+        squadListEl.addEventListener('input', (e) => {
+          const idxAttr = e.target.getAttribute('data-squad-limit');
+          if (idxAttr === null) return;
+          const idx = Number(idxAttr);
+          state.squads[idx].troopLimit = Math.max(0, Math.floor(Number(e.target.value) || 0));
+          saveState();
+          renderAll();
+        });
+
+        squadListEl.addEventListener('change', (e) => {
+          const idxAttr = e.target.getAttribute('data-squad-role');
+          if (idxAttr === null) return;
+          const idx = Number(idxAttr);
+          state.squads[idx].role = e.target.value;
+          saveState();
+          renderAll();
+        });
+
+        // Quick Single-Squad % Calculator Events
+        document.getElementById('btn-toggle-quick-calc').addEventListener('click', () => {
+          state.quickOpen = !state.quickOpen;
+          saveState();
+          syncInputsFromState();
+          renderQuickCalculator();
+        });
+
+        document.getElementById('btn-quick-mode-raw').addEventListener('click', () => {
+          state.quickMode = 'raw';
+          saveState();
+          syncInputsFromState();
+          renderQuickCalculator();
+        });
+
+        document.getElementById('btn-quick-mode-inv').addEventListener('click', () => {
+          state.quickMode = 'inventory';
+          saveState();
+          syncInputsFromState();
+          renderQuickCalculator();
+        });
+
+        document.getElementById('input-quick-limit').addEventListener('input', (e) => {
+          state.quickLimit = Math.max(0, Math.floor(Number(e.target.value) || 0));
+          saveState();
+          renderQuickCalculator();
+        });
+
+        [
+          { id: 'input-quick-guard', key: 'quickGuardPct' },
+          { id: 'input-quick-biker', key: 'quickBikerPct' },
+          { id: 'input-quick-marksman', key: 'quickMarksmanPct' },
+        ].forEach(({ id, key }) => {
+          const el = document.getElementById(id);
+          el.addEventListener('input', () => {
+            const raw = el.value.trim();
+            state[key] = raw === '' ? 0 : Math.min(100, Math.max(0, Number(raw) || 0));
+            saveState();
+            renderQuickCalculator();
+          });
+        });
+
+        document.getElementById('quick-calc-body').addEventListener('click', (e) => {
+          const fillBtn = e.target.closest('[data-quick-fill-limit]');
+          if (fillBtn) {
+            state.quickLimit = Number(fillBtn.getAttribute('data-quick-fill-limit')) || 0;
+            saveState();
+            syncInputsFromState();
+            renderQuickCalculator();
+            return;
+          }
+
+          const presetBtn = e.target.closest('[data-quick-preset]');
+          if (presetBtn) {
+            const [g, b, m] = presetBtn.getAttribute('data-quick-preset').split(',').map(Number);
+            state.quickGuardPct = g;
+            state.quickBikerPct = b;
+            state.quickMarksmanPct = m;
+            saveState();
+            syncInputsFromState();
+            renderQuickCalculator();
+            return;
+          }
+
+          const copyBtn = e.target.closest('#btn-copy-quick');
+          if (copyBtn) {
+            const qRes = computeQuickSingleSquad();
+            if (qRes.total === 0) return;
+
+            const lines = [
+              `Quick Squad (${state.quickGuardPct}/${state.quickBikerPct}/${state.quickMarksmanPct}% G/B/M) — ${formatInt(qRes.total)} Troops`,
+              `• Guard: ${formatInt(qRes.G)}`,
+              `• Biker: ${formatInt(qRes.B)}`,
+              `• Marksman: ${formatInt(qRes.M)}`,
+            ];
+
+            if (qRes.mode === 'inventory' && qRes.tiers) {
+              TIERS.forEach((t) => {
+                const td = qRes.tiers[t];
+                if (td.G + td.B + td.M > 0) {
+                  const parts = [];
+                  if (td.G > 0) parts.push(`${formatInt(td.G)} Guard`);
+                  if (td.B > 0) parts.push(`${formatInt(td.B)} Biker`);
+                  if (td.M > 0) parts.push(`${formatInt(td.M)} Marksman`);
+                  lines.push(`  - T${t}: ${parts.join(' · ')}`);
+                }
+              });
+            }
+
+            const ok = copyTextToClipboard(lines.join('\n'));
+            showToast(ok ? 'Copied single-squad breakdown!' : 'Could not copy to clipboard', !ok);
+          }
+        });
+
+        // Section 3 Troop Inventory Inputs (Delegated)
+        const invRowsEl = document.getElementById('inventory-rows');
+        invRowsEl.addEventListener('input', (e) => {
+          const tierAttr = e.target.getAttribute('data-inv-tier');
+          const clsAttr = e.target.getAttribute('data-inv-class');
+          if (!tierAttr || !clsAttr) return;
+          const t = Number(tierAttr);
+          state.inventory[t][clsAttr] = Math.max(0, Math.floor(Number(e.target.value) || 0));
+          saveState();
+          renderAll();
+        });
+
+        // Toggle Hide Empty Tiers in Inventory
+        document.getElementById('btn-toggle-empty-tiers').addEventListener('click', () => {
+          state.hideEmptyInventory = !state.hideEmptyInventory;
+          saveState();
+          syncInputsFromState();
+          renderAll();
+        });
+
+        // Clear Inventory Modal Flow
+        const clearInvModal = document.getElementById('clear-inv-modal');
+        document.getElementById('btn-clear-inventory').addEventListener('click', () => {
+          clearInvModal.classList.remove('hidden');
+        });
+        document.getElementById('btn-cancel-clear-inv').addEventListener('click', () => {
+          clearInvModal.classList.add('hidden');
+        });
+        clearInvModal.addEventListener('click', (e) => {
+          if (e.target === clearInvModal) clearInvModal.classList.add('hidden');
+        });
+        document.getElementById('btn-confirm-clear-inv').addEventListener('click', () => {
+          TIERS.forEach((t) => {
+            state.inventory[t] = { G: 0, B: 0, M: 0 };
+          });
+          saveState();
+          syncInputsFromState();
+          renderAll();
+          clearInvModal.classList.add('hidden');
+          showToast('Cleared T10–T1 troop inventory');
+        });
+
+        // Toggle Show All T10–T1 in Squad Cards
+        document.getElementById('btn-toggle-squad-tiers').addEventListener('click', () => {
+          state.showAllSquadTiers = !state.showAllSquadTiers;
+          saveState();
+          syncInputsFromState();
+          renderAll();
+        });
+
+        // Copy Squad Button (Delegated)
+        document.getElementById('squad-formations-list').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-copy-squad]');
+          if (!btn) return;
+          const idx = Number(btn.getAttribute('data-copy-squad'));
+          const sq = state.squads[idx];
+          const res = computeDistribution();
+          const cls = res.squadClassTotals[idx];
+          const sqTotal = cls.G + cls.B + cls.M;
+          if (sqTotal === 0) return;
+
+          const lines = [`Squad ${sq.id} (${sq.role}) — ${formatInt(sqTotal)} Troops`];
+          TIERS.forEach((t) => {
+            const td = res.squadTiers[idx][t];
+            if (td.G + td.B + td.M > 0) {
+              const parts = [];
+              if (td.G > 0) parts.push(`${formatInt(td.G)} Guard`);
+              if (td.B > 0) parts.push(`${formatInt(td.B)} Biker`);
+              if (td.M > 0) parts.push(`${formatInt(td.M)} Marksman`);
+              lines.push(`• T${t}: ${parts.join(' · ')}`);
+            }
+          });
+
+          const ok = copyTextToClipboard(lines.join('\n'));
+          showToast(ok ? `Copied Squad ${sq.id} breakdown!` : 'Could not copy to clipboard', !ok);
+        });
+
+        // Save Layout
+        document.getElementById('btn-save-layout').addEventListener('click', () => {
+          const nameInput = document.getElementById('save-layout-name');
+          const name = nameInput.value.trim();
+          if (!name) {
+            showToast('Enter a layout name before saving', true);
+            nameInput.focus();
+            return;
+          }
+          savedLayouts[name] = extractLayoutPayload();
+          persistSavedLayouts();
+          refreshLayoutDropdown(name);
+          nameInput.value = '';
+          showToast(`Saved layout "${name}"`);
+        });
+
+        // Load Layout Dropdown
+        document.getElementById('load-layout-select').addEventListener('change', (e) => {
+          const name = e.target.value;
+          const delBtn = document.getElementById('btn-delete-layout');
+          if (name) {
+            delBtn.classList.remove('hidden');
+          } else {
+            delBtn.classList.add('hidden');
+          }
+          if (!name || !savedLayouts[name]) return;
+          applyLayoutPayload(savedLayouts[name]);
+          showToast(`Loaded "${name}"`);
+        });
+
+        // Delete Selected Layout
+        document.getElementById('btn-delete-layout').addEventListener('click', () => {
+          const select = document.getElementById('load-layout-select');
+          const name = select.value;
+          if (!name || !savedLayouts[name]) return;
+          delete savedLayouts[name];
+          persistSavedLayouts();
+          refreshLayoutDropdown('');
+          showToast(`Deleted layout "${name}"`);
+        });
+
+        // Copy Share Code
+        document.getElementById('btn-copy-code').addEventListener('click', () => {
+          const code = generateShareCodeString();
+          if (!code) {
+            showToast('Error generating share code', true);
+            return;
+          }
+          const ok = copyTextToClipboard(code);
+          showToast(ok ? 'Copied share code to clipboard!' : 'Failed to copy code', !ok);
+        });
+
+        // Toggle Share / Import Code Drawer
+        const toggleImportBtn = document.getElementById('btn-toggle-import');
+        toggleImportBtn.addEventListener('click', () => {
+          const drawer = document.getElementById('import-drawer');
+          const willOpen = drawer.classList.contains('hidden');
+          drawer.classList.toggle('hidden');
+          toggleImportBtn.setAttribute('aria-expanded', String(willOpen));
+          if (willOpen) {
+            document.getElementById('share-code-preview').value = generateShareCodeString();
+            document.getElementById('import-code-input').focus();
+          }
+        });
+
+        // Import Shared Code (Supports PC2: and legacy PC1: codes)
+        document.getElementById('btn-apply-import').addEventListener('click', () => {
+          const rawCode = document.getElementById('import-code-input').value.trim();
+          if (!rawCode) {
+            showToast('Paste a layout code first', true);
+            return;
+          }
+          try {
+            const stripped = rawCode.replace(/^PC[12]:/, '');
+            const decoded = JSON.parse(decodeURIComponent(atob(stripped)));
+            const applied = applyLayoutPayload(decoded);
+            if (!applied) throw new Error('Invalid layout structure');
+
+            document.getElementById('import-code-input').value = '';
+            document.getElementById('import-drawer').classList.add('hidden');
+            toggleImportBtn.setAttribute('aria-expanded', 'false');
+            showToast('Imported alliance layout settings!');
+          } catch (err) {
+            showToast('Invalid layout code format', true);
+          }
+        });
+
+        // Download Standalone .html App
+        document.getElementById('btn-download-html').addEventListener('click', downloadStandaloneHtml);
+
+        // Section 5 Filter Tabs (All Rules | Vault Trap | Mafia Attack)
+        document.querySelectorAll('[data-rules-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.rulesTab = btn.getAttribute('data-rules-tab');
+            saveState();
+            syncRulesTabUI();
+          });
+        });
+      }
+
+      // -------------------------------------------------------------------
+      // 12. BOOTSTRAP APPLICATION
+      // -------------------------------------------------------------------
+      initPWA();
+      buildStaticLists();
+      syncInputsFromState();
+      refreshLayoutDropdown('');
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
