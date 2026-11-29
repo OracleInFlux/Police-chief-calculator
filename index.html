@@ -201,231 +201,210 @@
          2. SAVED LAYOUTS BAR (Zero Preset Layouts, localStorage Persisted)
     ====================================================================== -->
     <section aria-label="Saved Layouts" class="bg-slatex-900 border border-slate-800/90 rounded-2xl p-3 sm:p-4 shadow-lg space-y-2.5">
-      <!-- Row 1: Load Layout Dropdown + Conditional Delete Button -->
-      <div class="flex items-center gap-2">
-        <div class="relative flex-1 min-w-0">
-          <select
-            id="load-layout-select"
-            aria-label="Load Layout"
-            class="w-full appearance-none bg-slatex-850 border border-slate-700/80 focus:border-amber-400 rounded-xl pl-3 pr-8 py-2.5 text-xs sm:text-sm font-medium text-slate-200 focus:outline-none transition truncate"
-          >
-            <option value="">-- Select a saved layout --</option>
-          </select>
-          <svg class="w-4 h-4 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </div>
-
-        <!-- Delete button is hidden unless a saved layout is selected -->
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Saved Layouts</span>
         <button
           type="button"
-          id="btn-delete-layout"
-          title="Delete selected saved layout"
-          class="hidden px-3 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 active:bg-rose-500/35 text-rose-300 border border-rose-500/30 text-xs font-bold transition shrink-0"
+          id="btn-toggle-layouts"
+          aria-expanded="true"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-amber-300 border border-slate-700 text-xs font-bold transition shrink-0"
         >
-          Delete
+          <span id="layouts-toggle-label">Collapse</span>
+          <svg id="layouts-toggle-chevron" class="w-3.5 h-3.5 transition-transform duration-200 rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
         </button>
       </div>
 
-      <!-- Row 2: Save Layout As Input + Save Button -->
-      <div class="flex items-center gap-2">
-        <input
-          type="text"
-          id="save-layout-name"
-          maxlength="36"
-          placeholder="Save Layout As (e.g. Vault Trap Host)..."
-          class="flex-1 min-w-0 bg-slatex-850 border border-slate-700/80 focus:border-amber-400 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none transition"
-        />
-        <button
-          type="button"
-          id="btn-save-layout"
-          class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition shrink-0"
-        >
-          Save
-        </button>
+      <div id="layouts-body" class="space-y-2.5">
+        <!-- Row 1: Load Layout Dropdown + Conditional Delete Button -->
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1 min-w-0">
+            <select
+              id="load-layout-select"
+              aria-label="Load Layout"
+              class="w-full appearance-none bg-slatex-850 border border-slate-700/80 focus:border-amber-400 rounded-xl pl-3 pr-8 py-2.5 text-xs sm:text-sm font-medium text-slate-200 focus:outline-none transition truncate"
+            >
+              <option value="">-- Select a saved layout --</option>
+            </select>
+            <svg class="w-4 h-4 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </div>
+
+          <!-- Delete button is hidden unless a saved layout is selected -->
+          <button
+            type="button"
+            id="btn-delete-layout"
+            title="Delete selected saved layout"
+            class="hidden px-3 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 active:bg-rose-500/35 text-rose-300 border border-rose-500/30 text-xs font-bold transition shrink-0"
+          >
+            Delete
+          </button>
+        </div>
+
+        <!-- Row 2: Save Layout As Input + Save Button -->
+        <div class="flex items-center gap-2">
+          <input
+            type="text"
+            id="save-layout-name"
+            maxlength="36"
+            placeholder="Save Layout As (e.g. Vault Trap Host)..."
+            class="flex-1 min-w-0 bg-slatex-850 border border-slate-700/80 focus:border-amber-400 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none transition"
+          />
+          <button
+            type="button"
+            id="btn-save-layout"
+            class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition shrink-0"
+          >
+            Save
+          </button>
+        </div>
       </div>
     </section>
 
     <!-- =====================================================================
-         3. SECTION 1 — EVENT & RATIO SETTINGS
+         3. SECTION 1 — TROOP INVENTORY (T10 DOWN TO T1)
     ====================================================================== -->
     <section class="bg-slatex-900 border border-slate-800/90 rounded-2xl p-3 sm:p-4 shadow-lg space-y-3">
-      <div class="flex items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
           <span class="w-5 h-5 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/35 text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
+          <h2 class="text-sm sm:text-base font-bold text-white truncate">Troop Inventory (T10–T1)</h2>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            id="btn-clear-inventory"
+            class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 active:bg-rose-500/35 text-rose-300 border border-rose-500/30 text-xs font-bold transition"
+          >
+            Clear Inventory
+          </button>
+
+          <button
+            type="button"
+            id="btn-toggle-inventory"
+            aria-expanded="true"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-amber-300 border border-slate-700 text-xs font-bold transition"
+          >
+            <span id="inv-toggle-label">Collapse</span>
+            <svg id="inv-toggle-chevron" class="w-3.5 h-3.5 transition-transform duration-200 rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="inventory-body" class="space-y-2.5">
+        <!-- Inventory Grid Header: Tier | Guard | Biker | Marksman | Total -->
+        <div class="grid grid-cols-[32px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_52px] gap-1 px-1.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider">
+          <div class="text-slate-400">Tier</div>
+          <div class="text-sky-400 text-center">Guard</div>
+          <div class="text-amber-400 text-center">Biker</div>
+          <div class="text-emerald-400 text-center">Marksman</div>
+          <div class="text-slate-400 text-right">Total</div>
+        </div>
+
+        <!-- T10 down to T1 Rows (Populated by JS) -->
+        <div id="inventory-rows" class="space-y-1.5"></div>
+
+        <!-- Progressive + Show / - Hide Lower Tier Controls -->
+        <div id="inventory-tier-controls" class="flex items-center justify-center gap-2 pt-0.5"></div>
+
+        <!-- Total Army Footer Row -->
+        <div class="grid grid-cols-[44px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_52px] gap-1 items-center bg-slatex-950 border border-slate-800 rounded-xl px-2 py-2.5 text-xs font-extrabold tabular-nums">
+          <div class="text-[11px] text-slate-300 leading-tight">Total Army</div>
+          <div id="inv-total-G" class="text-sky-300 text-center truncate">0</div>
+          <div id="inv-total-B" class="text-amber-300 text-center truncate">0</div>
+          <div id="inv-total-M" class="text-emerald-300 text-center truncate">0</div>
+          <div id="inv-total-all" class="text-white text-right truncate">0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. SECTION 2 — EVENT & RATIO SETTINGS
+    ====================================================================== -->
+    <section class="bg-slatex-900 border border-slate-800/90 rounded-2xl p-3 sm:p-4 shadow-lg space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-5 h-5 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/35 text-xs font-extrabold flex items-center justify-center shrink-0">2</span>
           <h2 class="text-sm sm:text-base font-bold text-white truncate">Event &amp; Ratio Settings</h2>
         </div>
 
-        <!-- Live Leader Class Mix Check Pill -->
-        <span
-          id="class-mix-badge"
-          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0"
-        >
-          ✓ 100% Valid
-        </span>
-      </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Live Leader Class Mix Check Pill -->
+          <span
+            id="class-mix-badge"
+            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0"
+          >
+            ✓ 100% Valid
+          </span>
 
-      <!-- Army % per Leader -->
-      <div class="bg-slatex-950/75 border border-slate-800/80 rounded-xl p-2.5 flex items-center justify-between gap-3">
-        <div class="min-w-0">
-          <label for="input-army-pct" class="block text-xs font-bold text-slate-200">
-            Army % per Leader
-          </label>
-          <p class="text-[11px] text-slate-400 leading-tight">
-            Share of total troops per Leader rally (30–35% Vault Trap)
-          </p>
-        </div>
-        <div class="relative flex items-center w-24 shrink-0">
-          <input
-            type="number"
-            id="input-army-pct"
-            inputmode="decimal"
-            step="0.5"
-            min="0"
-            max="100"
-            value="30"
-            class="w-full bg-slatex-850 border border-slate-700/80 focus:border-amber-400 rounded-lg pl-2.5 pr-6 py-2 text-right text-sm font-bold text-white focus:outline-none tabular-nums"
-          />
-          <span class="absolute right-2 text-xs font-bold text-slate-400 pointer-events-none">%</span>
+          <button
+            type="button"
+            id="btn-toggle-sec2"
+            aria-expanded="true"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-amber-300 border border-slate-700 text-xs font-bold transition shrink-0"
+          >
+            <span id="sec2-toggle-label">Collapse</span>
+            <svg id="sec2-toggle-chevron" class="w-3.5 h-3.5 transition-transform duration-200 rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
         </div>
       </div>
 
-      <!-- Leader Class Split: Strictly Guard -> Biker -> Marksman (G/B/M) -->
-      <div class="bg-slatex-950/75 border border-slate-800/80 rounded-xl p-2.5 space-y-2">
-        <div class="flex flex-wrap items-center justify-between gap-1.5">
-          <div class="flex items-center gap-1.5">
-            <span class="text-[10px] font-semibold text-slate-400">Presets:</span>
-            <button type="button" data-leader-preset="10,20,70" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-amber-300 border border-slate-700 transition">10/20/70</button>
-            <button type="button" data-leader-preset="20,30,50" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-amber-300 border border-slate-700 transition">20/30/50</button>
-            <button type="button" data-leader-preset="50,30,20" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-amber-300 border border-slate-700 transition">50/30/20</button>
-          </div>
-          <span class="text-[10px] text-slate-500">Backfills M &rarr; B &rarr; G</span>
-        </div>
-
-        <div class="grid grid-cols-3 gap-2">
-          <!-- Guard % -->
-          <div class="bg-sky-500/5 border border-sky-500/25 rounded-lg p-2">
-            <label for="input-guard-pct" class="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-sky-400 mb-1 truncate">
-              <span class="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span>
-              <span class="truncate">Guard %</span>
+      <div id="sec2-body" class="space-y-3">
+        <!-- Army % per Leader -->
+        <div class="bg-slatex-950/75 border border-slate-800/80 rounded-xl p-2.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <label for="input-army-pct" class="block text-xs font-bold text-slate-200">
+              Army % per Leader
             </label>
-            <div class="relative flex items-center">
-              <input
-                type="number"
-                id="input-guard-pct"
-                inputmode="decimal"
-                step="0.5"
-                min="0"
-                max="100"
-                value="10"
-                class="w-full bg-slatex-900 border border-sky-500/30 focus:border-sky-400 rounded-md pl-2 pr-5 py-1.5 text-sm font-bold text-sky-100 focus:outline-none tabular-nums"
-              />
-              <span class="absolute right-1.5 text-[11px] font-bold text-sky-400/80 pointer-events-none">%</span>
-            </div>
+            <p class="text-[11px] text-slate-400 leading-tight">
+              Share of total troops per Leader rally (Set 0% if only joining rallies)
+            </p>
           </div>
-
-          <!-- Biker % -->
-          <div class="bg-amber-500/5 border border-amber-500/25 rounded-lg p-2">
-            <label for="input-biker-pct" class="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-amber-400 mb-1 truncate">
-              <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
-              <span class="truncate">Biker %</span>
-            </label>
-            <div class="relative flex items-center">
-              <input
-                type="number"
-                id="input-biker-pct"
-                inputmode="decimal"
-                step="0.5"
-                min="0"
-                max="100"
-                value="20"
-                class="w-full bg-slatex-900 border border-amber-500/30 focus:border-amber-400 rounded-md pl-2 pr-5 py-1.5 text-sm font-bold text-amber-100 focus:outline-none tabular-nums"
-              />
-              <span class="absolute right-1.5 text-[11px] font-bold text-amber-400/80 pointer-events-none">%</span>
-            </div>
-          </div>
-
-          <!-- Marksman % -->
-          <div class="bg-emerald-500/5 border border-emerald-500/25 rounded-lg p-2">
-            <label for="input-marksman-pct" class="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-emerald-400 mb-1 truncate">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
-              <span class="truncate">Marksman %</span>
-            </label>
-            <div class="relative flex items-center">
-              <input
-                type="number"
-                id="input-marksman-pct"
-                inputmode="decimal"
-                step="0.5"
-                min="0"
-                max="100"
-                value="70"
-                class="w-full bg-slatex-900 border border-emerald-500/30 focus:border-emerald-400 rounded-md pl-2 pr-5 py-1.5 text-sm font-bold text-emerald-100 focus:outline-none tabular-nums"
-              />
-              <span class="absolute right-1.5 text-[11px] font-bold text-emerald-400/80 pointer-events-none">%</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Joiner Squad Mode Toggle -->
-      <div class="bg-slatex-950/75 border border-slate-800/80 rounded-xl p-2.5 space-y-2.5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <span class="block text-xs font-bold text-slate-200">Joiner Squad Mode</span>
-            <span id="joiner-mode-desc" class="text-[11px] text-slate-400 leading-tight">
-              Balances remaining troops evenly across active Joiner squads
-            </span>
-          </div>
-
-          <!-- Segmented Toggle: Auto Water-Fill vs Custom Joiner % -->
-          <div role="group" aria-label="Joiner Squad Mode" class="grid grid-cols-2 bg-slatex-900 border border-slate-700/80 rounded-xl p-1 shrink-0">
-            <button
-              type="button"
-              id="btn-joiner-mode-waterfill"
-              class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950 shadow-xs"
-            >
-              Auto Water-Fill
-            </button>
-            <button
-              type="button"
-              id="btn-joiner-mode-custom"
-              class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-slate-200"
-            >
-              Custom Joiner %
-            </button>
+          <div class="relative flex items-center w-24 shrink-0">
+            <input
+              type="number"
+              id="input-army-pct"
+              inputmode="decimal"
+              step="0.5"
+              min="0"
+              max="100"
+              value="30"
+              class="w-full bg-slatex-850 border border-slate-700/80 focus:border-amber-400 rounded-lg pl-2.5 pr-6 py-2 text-right text-sm font-bold text-white focus:outline-none tabular-nums"
+            />
+            <span class="absolute right-2 text-xs font-bold text-slate-400 pointer-events-none">%</span>
           </div>
         </div>
 
-        <!-- Custom Joiner % Panel (Revealed when Custom Joiner % is active) -->
-        <div id="custom-joiner-panel" class="hidden pt-2 border-t border-slate-800/80 space-y-2">
+        <!-- Leader Class Split: Strictly Guard -> Biker -> Marksman (G/B/M) -->
+        <div class="bg-slatex-950/75 border border-slate-800/80 rounded-xl p-2.5 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-1.5">
             <div class="flex items-center gap-1.5">
               <span class="text-[10px] font-semibold text-slate-400">Presets:</span>
-              <button type="button" data-joiner-preset="10,20,70" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-cyan-300 border border-slate-700 transition">10/20/70</button>
-              <button type="button" data-joiner-preset="20,30,50" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-cyan-300 border border-slate-700 transition">20/30/50</button>
-              <button type="button" data-joiner-preset="50,30,20" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-cyan-300 border border-slate-700 transition">50/30/20</button>
+              <button type="button" data-leader-preset="10,20,70" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-amber-300 border border-slate-700 transition">10/20/70</button>
+              <button type="button" data-leader-preset="20,30,50" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-amber-300 border border-slate-700 transition">20/30/50</button>
+              <button type="button" data-leader-preset="50,30,20" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-amber-300 border border-slate-700 transition">50/30/20</button>
             </div>
-
-            <span
-              id="joiner-mix-badge"
-              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0"
-            >
-              ✓ 100% Valid
-            </span>
+            <span class="text-[10px] text-slate-500">Backfills G &rarr; B &rarr; M</span>
           </div>
 
           <div class="grid grid-cols-3 gap-2">
-            <!-- Joiner Guard % -->
+            <!-- Guard % -->
             <div class="bg-sky-500/5 border border-sky-500/25 rounded-lg p-2">
-              <label for="input-joiner-guard-pct" class="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-sky-400 mb-1 truncate">
+              <label for="input-guard-pct" class="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-sky-400 mb-1 truncate">
                 <span class="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span>
-                <span class="truncate">Joiner Guard %</span>
+                <span class="truncate">Guard %</span>
               </label>
               <div class="relative flex items-center">
                 <input
                   type="number"
-                  id="input-joiner-guard-pct"
+                  id="input-guard-pct"
                   inputmode="decimal"
                   step="0.5"
                   min="0"
@@ -437,16 +416,16 @@
               </div>
             </div>
 
-            <!-- Joiner Biker % -->
+            <!-- Biker % -->
             <div class="bg-amber-500/5 border border-amber-500/25 rounded-lg p-2">
-              <label for="input-joiner-biker-pct" class="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-amber-400 mb-1 truncate">
+              <label for="input-biker-pct" class="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-amber-400 mb-1 truncate">
                 <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
-                <span class="truncate">Joiner Biker %</span>
+                <span class="truncate">Biker %</span>
               </label>
               <div class="relative flex items-center">
                 <input
                   type="number"
-                  id="input-joiner-biker-pct"
+                  id="input-biker-pct"
                   inputmode="decimal"
                   step="0.5"
                   min="0"
@@ -458,16 +437,16 @@
               </div>
             </div>
 
-            <!-- Joiner Marksman % -->
+            <!-- Marksman % -->
             <div class="bg-emerald-500/5 border border-emerald-500/25 rounded-lg p-2">
-              <label for="input-joiner-marksman-pct" class="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-emerald-400 mb-1 truncate">
+              <label for="input-marksman-pct" class="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-emerald-400 mb-1 truncate">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
-                <span class="truncate">Joiner Marksman %</span>
+                <span class="truncate">Marksman %</span>
               </label>
               <div class="relative flex items-center">
                 <input
                   type="number"
-                  id="input-joiner-marksman-pct"
+                  id="input-marksman-pct"
                   inputmode="decimal"
                   step="0.5"
                   min="0"
@@ -480,66 +459,226 @@
             </div>
           </div>
         </div>
+
+        <!-- Joiner Squad Mode Toggle -->
+        <div class="bg-slatex-950/75 border border-slate-800/80 rounded-xl p-2.5 space-y-2.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="block text-xs font-bold text-slate-200">Joiner Squad Mode</span>
+              <span id="joiner-mode-desc" class="text-[11px] text-slate-400 leading-tight">
+                Balances remaining troops evenly across active Joiner squads
+              </span>
+            </div>
+
+            <!-- Segmented Toggle: Even Split vs Custom % -->
+            <div role="group" aria-label="Joiner Squad Mode" class="grid grid-cols-2 bg-slatex-900 border border-slate-700/80 rounded-xl p-1 shrink-0">
+              <button
+                type="button"
+                id="btn-joiner-mode-waterfill"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950 shadow-xs"
+              >
+                Even Split
+              </button>
+              <button
+                type="button"
+                id="btn-joiner-mode-custom"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-slate-200"
+              >
+                Custom %
+              </button>
+            </div>
+          </div>
+
+          <!-- Custom Joiner % Panel (Revealed when Custom % is active) -->
+          <div id="custom-joiner-panel" class="hidden pt-2 border-t border-slate-800/80 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-semibold text-slate-400">Presets:</span>
+                <button type="button" data-joiner-preset="10,20,70" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-cyan-300 border border-slate-700 transition">10/20/70</button>
+                <button type="button" data-joiner-preset="20,30,50" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-cyan-300 border border-slate-700 transition">20/30/50</button>
+                <button type="button" data-joiner-preset="50,30,20" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-cyan-300 border border-slate-700 transition">50/30/20</button>
+              </div>
+
+              <span
+                id="joiner-mix-badge"
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0"
+              >
+                ✓ 100% Valid
+              </span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <!-- Joiner Guard % -->
+              <div class="bg-sky-500/5 border border-sky-500/25 rounded-lg p-2">
+                <label for="input-joiner-guard-pct" class="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-sky-400 mb-1 truncate">
+                  <span class="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span>
+                  <span class="truncate">Joiner Guard %</span>
+                </label>
+                <div class="relative flex items-center">
+                  <input
+                    type="number"
+                    id="input-joiner-guard-pct"
+                    inputmode="decimal"
+                    step="0.5"
+                    min="0"
+                    max="100"
+                    value="10"
+                    class="w-full bg-slatex-900 border border-sky-500/30 focus:border-sky-400 rounded-md pl-2 pr-5 py-1.5 text-sm font-bold text-sky-100 focus:outline-none tabular-nums"
+                  />
+                  <span class="absolute right-1.5 text-[11px] font-bold text-sky-400/80 pointer-events-none">%</span>
+                </div>
+              </div>
+
+              <!-- Joiner Biker % -->
+              <div class="bg-amber-500/5 border border-amber-500/25 rounded-lg p-2">
+                <label for="input-joiner-biker-pct" class="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-amber-400 mb-1 truncate">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
+                  <span class="truncate">Joiner Biker %</span>
+                </label>
+                <div class="relative flex items-center">
+                  <input
+                    type="number"
+                    id="input-joiner-biker-pct"
+                    inputmode="decimal"
+                    step="0.5"
+                    min="0"
+                    max="100"
+                    value="20"
+                    class="w-full bg-slatex-900 border border-amber-500/30 focus:border-amber-400 rounded-md pl-2 pr-5 py-1.5 text-sm font-bold text-amber-100 focus:outline-none tabular-nums"
+                  />
+                  <span class="absolute right-1.5 text-[11px] font-bold text-amber-400/80 pointer-events-none">%</span>
+                </div>
+              </div>
+
+              <!-- Joiner Marksman % -->
+              <div class="bg-emerald-500/5 border border-emerald-500/25 rounded-lg p-2">
+                <label for="input-joiner-marksman-pct" class="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-emerald-400 mb-1 truncate">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+                  <span class="truncate">Joiner Marksman %</span>
+                </label>
+                <div class="relative flex items-center">
+                  <input
+                    type="number"
+                    id="input-joiner-marksman-pct"
+                    inputmode="decimal"
+                    step="0.5"
+                    min="0"
+                    max="100"
+                    value="70"
+                    class="w-full bg-slatex-900 border border-emerald-500/30 focus:border-emerald-400 rounded-md pl-2 pr-5 py-1.5 text-sm font-bold text-emerald-100 focus:outline-none tabular-nums"
+                  />
+                  <span class="absolute right-1.5 text-[11px] font-bold text-emerald-400/80 pointer-events-none">%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- =====================================================================
-         4. SECTION 2 — SQUAD ROLES & TROOP LIMITS (NO Capacity Boost %)
+         5. SECTION 3 — SQUAD ROLES & TROOP LIMITS (NO Capacity Boost %)
     ====================================================================== -->
     <section class="bg-slatex-900 border border-slate-800/90 rounded-2xl p-3 sm:p-4 shadow-lg space-y-3">
       <div class="space-y-1">
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="w-5 h-5 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/35 text-xs font-extrabold flex items-center justify-center shrink-0">2</span>
+            <span class="w-5 h-5 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/35 text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
             <h2 class="text-sm sm:text-base font-bold text-white truncate">Squad Roles &amp; Troop Limits</h2>
           </div>
-          <span id="active-mix-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-amber-300 border border-slate-700 shrink-0">
-            1L / 4J
-          </span>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="active-mix-pill" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-amber-300 border border-slate-700 shrink-0">
+              1L / 4J
+            </span>
+
+            <button
+              type="button"
+              id="btn-toggle-sec3"
+              aria-expanded="true"
+              class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-amber-300 border border-slate-700 text-xs font-bold transition shrink-0"
+            >
+              <span id="sec3-toggle-label">Collapse</span>
+              <svg id="sec3-toggle-chevron" class="w-3.5 h-3.5 transition-transform duration-200 rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+          </div>
         </div>
         <p class="text-xs text-slate-400 leading-relaxed">
-          Enter the maximum troops deployable with the heroes assigned to each squad
+          Enter the maximum troops deployable with the heroes assigned to each squad or the amount you have been told to use by R4/R5 if for an event etc.
         </p>
       </div>
 
-      <!-- Column Headers: Squad | Troop Limit | Role | Assigned | Split (G/B/M) -->
-      <div class="grid grid-cols-[54px_minmax(0,1fr)_68px_54px_62px] gap-1 px-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-        <div>Squad</div>
-        <div>Troop Limit</div>
-        <div>Role</div>
-        <div class="text-right">Assigned</div>
-        <div class="text-right">Split (G/B/M)</div>
-      </div>
-
-      <!-- Squad 1–6 Rows (Populated by JS) -->
-      <div id="squad-limits-list" class="space-y-2"></div>
-
-      <!-- Summary Footer Row -->
-      <div class="bg-gradient-to-r from-amber-950/35 via-slatex-850 to-slatex-850 border border-amber-500/30 rounded-xl p-3 flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <span class="text-xs font-extrabold text-white">Total Deployed</span>
-            <span id="footer-role-mix" class="text-[11px] font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.5 rounded-md">
-              1L / 4J
-            </span>
+      <div id="sec3-body" class="space-y-3">
+        <!-- Active Squad Queues Selector (1–6) -->
+        <div class="bg-slatex-950/75 border border-slate-800/80 rounded-xl p-2.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <label for="select-squad-queues" class="block text-xs font-bold text-slate-200">
+              How many Squad Queues do you have?
+            </label>
+            <p class="text-[11px] text-slate-400 leading-tight mt-0.5">
+              Select the amount you have in order to use all queues, or select less if you want to use less queues.
+            </p>
           </div>
-          <div id="total-troop-limit-text" class="text-[11px] text-slate-400 mt-0.5 truncate tabular-nums">
-            Total Active Troop Limit: 0
+          <div class="relative w-20 shrink-0">
+            <select
+              id="select-squad-queues"
+              aria-label="How many Squad Queues do you have?"
+              class="w-full appearance-none bg-slatex-850 border border-slate-700/80 focus:border-amber-400 rounded-lg pl-3 pr-7 py-2 text-sm font-extrabold text-amber-300 focus:outline-none tabular-nums"
+            >
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3" selected>3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+            </select>
+            <svg class="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
           </div>
         </div>
-        <div class="text-right shrink-0">
-          <div id="total-deployed-count" class="text-sm sm:text-base font-extrabold text-amber-300 tabular-nums">
-            0
+
+        <!-- Column Headers: Squad | Troop Limit | Role | Assigned | Split (G/B/M) -->
+        <div class="grid grid-cols-[54px_minmax(0,1fr)_68px_54px_62px] gap-1 px-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          <div>Squad</div>
+          <div>Troop Limit</div>
+          <div>Role</div>
+          <div class="text-right">Assigned</div>
+          <div class="text-right">Split (G/B/M)</div>
+        </div>
+
+        <!-- Squad 1–6 Rows (Populated by JS) -->
+        <div id="squad-limits-list" class="space-y-2"></div>
+
+        <!-- Summary Footer Row -->
+        <div class="bg-gradient-to-r from-amber-950/35 via-slatex-850 to-slatex-850 border border-amber-500/30 rounded-xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-extrabold text-white">Total Deployed</span>
+              <span id="footer-role-mix" class="text-[11px] font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.5 rounded-md">
+                1L / 4J
+              </span>
+            </div>
+            <div id="total-troop-limit-text" class="text-[11px] text-slate-400 mt-0.5 truncate tabular-nums">
+              Total Active Troop Limit: 0
+            </div>
           </div>
-          <div id="total-deployed-split" class="text-[11px] font-semibold text-slate-300 tabular-nums">
-            G/B/M: -
+          <div class="text-right shrink-0">
+            <div id="total-deployed-count" class="text-sm sm:text-base font-extrabold text-amber-300 tabular-nums">
+              0
+            </div>
+            <div id="total-deployed-split" class="text-[11px] font-semibold text-slate-300 tabular-nums">
+              G/B/M: -
+            </div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- =====================================================================
-         5. COLLAPSIBLE QUICK SINGLE-SQUAD % CALCULATOR (Collapsed by Default)
+         6. COLLAPSIBLE QUICK SINGLE-SQUAD % CALCULATOR (Collapsed by Default)
     ====================================================================== -->
     <section aria-label="Quick Single-Squad Percentage Calculator" class="bg-slatex-900 border border-slate-800/90 rounded-2xl overflow-hidden shadow-lg">
       <!-- Accordion Header -->
@@ -696,80 +835,45 @@
     </section>
 
     <!-- =====================================================================
-         6. SECTION 3 — TROOP INVENTORY (T10 DOWN TO T1)
+         7. SECTION 4 — AUTO-CALCULATED SQUAD FORMATIONS (T10–T1) & LEFT IN HQ
     ====================================================================== -->
     <section class="bg-slatex-900 border border-slate-800/90 rounded-2xl p-3 sm:p-4 shadow-lg space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="w-5 h-5 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/35 text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
-          <h2 class="text-sm sm:text-base font-bold text-white truncate">Troop Inventory (T10–T1)</h2>
-        </div>
-
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            id="btn-toggle-empty-tiers"
-            class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-slate-200 border border-slate-700 text-xs font-semibold transition"
-          >
-            Hide Empty
-          </button>
-
-          <button
-            type="button"
-            id="btn-clear-inventory"
-            class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 active:bg-rose-500/35 text-rose-300 border border-rose-500/30 text-xs font-bold transition"
-          >
-            Clear Inventory
-          </button>
-        </div>
-      </div>
-
-      <!-- Inventory Grid Header: Tier | Guard | Biker | Marksman | Total -->
-      <div class="grid grid-cols-[32px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_52px] gap-1 px-1.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider">
-        <div class="text-slate-400">Tier</div>
-        <div class="text-sky-400 text-center">Guard</div>
-        <div class="text-amber-400 text-center">Biker</div>
-        <div class="text-emerald-400 text-center">Marksman</div>
-        <div class="text-slate-400 text-right">Total</div>
-      </div>
-
-      <!-- T10 down to T1 Rows (Populated by JS) -->
-      <div id="inventory-rows" class="space-y-1.5"></div>
-
-      <!-- Total Army Footer Row -->
-      <div class="grid grid-cols-[44px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_52px] gap-1 items-center bg-slatex-950 border border-slate-800 rounded-xl px-2 py-2.5 text-xs font-extrabold tabular-nums">
-        <div class="text-[11px] text-slate-300 leading-tight">Total Army</div>
-        <div id="inv-total-G" class="text-sky-300 text-center truncate">0</div>
-        <div id="inv-total-B" class="text-amber-300 text-center truncate">0</div>
-        <div id="inv-total-M" class="text-emerald-300 text-center truncate">0</div>
-        <div id="inv-total-all" class="text-white text-right truncate">0</div>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         7. SECTION 4 — AUTO-CALCULATED SQUAD FORMATIONS (T10–T1) & LEFT IN HQ
-    ====================================================================== -->
-    <section class="space-y-3">
-      <div class="flex items-center justify-between gap-2 px-1">
         <div class="flex items-center gap-2 min-w-0">
           <span class="w-5 h-5 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/35 text-xs font-extrabold flex items-center justify-center shrink-0">4</span>
           <h2 class="text-sm sm:text-base font-bold text-white truncate">Auto-Calculated Squad Formations</h2>
         </div>
 
-        <button
-          type="button"
-          id="btn-toggle-squad-tiers"
-          class="px-2.5 py-1.5 rounded-xl bg-slatex-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-xs font-semibold transition shrink-0"
-        >
-          Show All Tiers
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            id="btn-toggle-squad-tiers"
+            class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-semibold transition shrink-0"
+          >
+            Show All Tiers
+          </button>
+
+          <button
+            type="button"
+            id="btn-toggle-sec4"
+            aria-expanded="true"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-amber-300 border border-slate-700 text-xs font-bold transition shrink-0"
+          >
+            <span id="sec4-toggle-label">Collapse</span>
+            <svg id="sec4-toggle-chevron" class="w-3.5 h-3.5 transition-transform duration-200 rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+        </div>
       </div>
 
-      <!-- Squad 1–6 Formation Cards (Populated by JS) -->
-      <div id="squad-formations-list" class="space-y-3"></div>
+      <div id="sec4-body" class="space-y-3">
+        <!-- Squad 1–6 Formation Cards (Populated by JS) -->
+        <div id="squad-formations-list" class="space-y-3"></div>
 
-      <!-- Left in HQ (Unassigned) Summary Card -->
-      <div id="left-in-hq-card" class="bg-slatex-900 border border-slate-800/90 rounded-2xl p-3 sm:p-4 shadow-lg space-y-2.5"></div>
+        <!-- Left in HQ (Unassigned) Summary Card -->
+        <div id="left-in-hq-card" class="bg-slatex-950/75 border border-slate-800/90 rounded-2xl p-3 sm:p-4 space-y-2.5"></div>
+      </div>
     </section>
 
     <!-- =====================================================================
@@ -778,18 +882,33 @@
     <section aria-label="Alliance Strategy and Event Rules" class="bg-slatex-900 border border-slate-800/90 rounded-2xl overflow-hidden shadow-lg">
       <!-- Header -->
       <div class="p-3.5 sm:p-4 border-b border-slate-800/80 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <span class="w-5 h-5 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/35 text-xs font-extrabold flex items-center justify-center shrink-0">5</span>
             <h2 class="text-sm sm:text-base font-bold text-white truncate">Alliance Strategy &amp; Event Rules</h2>
           </div>
-          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">
-            Alliance Guide
-          </span>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">
+              Alliance Guide
+            </span>
+
+            <button
+              type="button"
+              id="btn-toggle-sec5"
+              aria-expanded="true"
+              class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-amber-300 border border-slate-700 text-xs font-bold transition shrink-0"
+            >
+              <span id="sec5-toggle-label">Collapse</span>
+              <svg id="sec5-toggle-chevron" class="w-3.5 h-3.5 transition-transform duration-200 rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+          </div>
         </div>
 
         <!-- Event Filter Tabs: All Rules | Vault Trap | Mafia Attack -->
-        <div role="tablist" aria-label="Filter Alliance Event Rules" class="grid grid-cols-3 bg-slatex-950 border border-slate-800 rounded-xl p-1 gap-1">
+        <div id="sec5-tabs" role="tablist" aria-label="Filter Alliance Event Rules" class="grid grid-cols-3 bg-slatex-950 border border-slate-800 rounded-xl p-1 gap-1">
           <button
             type="button"
             role="tab"
@@ -821,7 +940,7 @@
       </div>
 
       <!-- Cards Container -->
-      <div class="p-3 sm:p-4 space-y-3 text-xs text-slate-300 leading-relaxed">
+      <div id="sec5-body" class="p-3 sm:p-4 space-y-3 text-xs text-slate-300 leading-relaxed">
 
         <!-- CARD A: VAULT TRAP — TIPS & STRATEGY -->
         <article id="rules-card-vault" class="bg-slatex-950/90 border border-amber-500/30 rounded-2xl p-3.5 space-y-3">
@@ -864,7 +983,7 @@
                 &bull; <strong class="text-emerald-300">Main rally:</strong> Use around <strong class="text-white">30–35%</strong> of your troops to create one strong primary rally.
               </li>
               <li>
-                &bull; <strong class="text-cyan-300">Remaining troops:</strong> Distribute evenly across as many additional rallies as possible (use the <strong class="text-white">Equalize</strong> button in-game or <strong class="text-amber-300">Auto Water-Fill</strong> here).
+                &bull; <strong class="text-cyan-300">Remaining troops:</strong> Distribute evenly across as many additional rallies as possible (use the <strong class="text-white">Equalize</strong> button in-game or <strong class="text-amber-300">Even Split</strong> here).
               </li>
             </ul>
           </div>
@@ -1062,16 +1181,24 @@
           joinerGuardPct: 10,
           joinerBikerPct: 20,
           joinerMarksmanPct: 70,
+          squadQueues: 3,
           squads: [
             { id: 1, troopLimit: 0, role: 'Leader' },
             { id: 2, troopLimit: 0, role: 'Joiner' },
             { id: 3, troopLimit: 0, role: 'Joiner' },
-            { id: 4, troopLimit: 0, role: 'Joiner' },
-            { id: 5, troopLimit: 0, role: 'Joiner' },
+            { id: 4, troopLimit: 0, role: 'Off' },
+            { id: 5, troopLimit: 0, role: 'Off' },
             { id: 6, troopLimit: 0, role: 'Off' },
           ],
           inventory,
-          hideEmptyInventory: false,
+          layoutsOpen: true,
+          inventoryOpen: true, // Expanded by default
+          sec2Open: true,
+          sec3Open: true,
+          sec4Open: true,
+          sec5Open: true,
+          squadCardsOpen: [true, true, true, true, true, true],
+          lowestVisibleTier: 8, // Shows T10, T9, T8 by default
           showAllSquadTiers: false,
           quickOpen: false, // Collapsed by default
           quickMode: 'raw', // 'raw' | 'inventory'
@@ -1138,7 +1265,20 @@
           base.joinerBikerPct = numOr(parsed.joinerBikerPct, 20);
           base.joinerMarksmanPct = numOr(parsed.joinerMarksmanPct, 70);
 
-          base.hideEmptyInventory = Boolean(parsed.hideEmptyInventory);
+          const parsedQueues = Math.floor(numOr(parsed.squadQueues, 3));
+          base.squadQueues = parsedQueues >= 1 && parsedQueues <= 6 ? parsedQueues : 3;
+
+          base.layoutsOpen = parsed.layoutsOpen === undefined ? true : Boolean(parsed.layoutsOpen);
+          base.inventoryOpen = parsed.inventoryOpen === undefined ? true : Boolean(parsed.inventoryOpen);
+          base.sec2Open = parsed.sec2Open === undefined ? true : Boolean(parsed.sec2Open);
+          base.sec3Open = parsed.sec3Open === undefined ? true : Boolean(parsed.sec3Open);
+          base.sec4Open = parsed.sec4Open === undefined ? true : Boolean(parsed.sec4Open);
+          base.sec5Open = parsed.sec5Open === undefined ? true : Boolean(parsed.sec5Open);
+          if (Array.isArray(parsed.squadCardsOpen) && parsed.squadCardsOpen.length === 6) {
+            base.squadCardsOpen = parsed.squadCardsOpen.map((v) => Boolean(v));
+          }
+          const parsedLowestTier = Math.floor(numOr(parsed.lowestVisibleTier, 8));
+          base.lowestVisibleTier = parsedLowestTier >= 1 && parsedLowestTier <= 8 ? parsedLowestTier : 8;
           base.showAllSquadTiers = Boolean(parsed.showAllSquadTiers);
 
           base.quickOpen = Boolean(parsed.quickOpen);
@@ -1154,7 +1294,9 @@
             base.squads = parsed.squads.map((sq, idx) => ({
               id: idx + 1,
               troopLimit: Math.max(0, Math.floor(numOr(sq.troopLimit ?? sq.baseLimit, 0))),
-              role: ['Leader', 'Joiner', 'Off'].includes(sq.role) ? sq.role : base.squads[idx].role,
+              role: idx + 1 > base.squadQueues
+                ? 'Off'
+                : (['Leader', 'Joiner', 'Off'].includes(sq.role) ? sq.role : base.squads[idx].role),
             }));
           }
 
@@ -1264,14 +1406,16 @@
         });
 
         const totalArmy = remClass.G + remClass.B + remClass.M;
-        const activeLimits = state.squads.map((sq) => (sq.role === 'Off' ? 0 : sq.troopLimit));
+        const activeLimits = state.squads.map((sq, idx) =>
+          idx + 1 > state.squadQueues || sq.role === 'Off' ? 0 : sq.troopLimit
+        );
         const squadClassTotals = state.squads.map(() => ({ G: 0, B: 0, M: 0 }));
 
         // Step A (Leader Squads): Sequential allocation Squad 1 -> Squad 6
         const leaderWeights = normalizeWeights(state.guardPct, state.bikerPct, state.marksmanPct);
 
         state.squads.forEach((sq, idx) => {
-          if (sq.role !== 'Leader') return;
+          if (idx + 1 > state.squadQueues || sq.role !== 'Leader') return;
           const cap = activeLimits[idx];
           const remTotal = remClass.G + remClass.B + remClass.M;
           if (cap <= 0 || remTotal <= 0) return;
@@ -1286,12 +1430,12 @@
           let takeB = Math.min(remClass.B, desiredSplit.B);
           let takeM = Math.min(remClass.M, desiredSplit.M);
 
-          // Automatic shortfall backfill priority: Marksman -> Biker -> Guard
+          // Automatic shortfall backfill priority: Guard -> Biker -> Marksman
           let shortfall = target - (takeG + takeB + takeM);
           if (shortfall > 0) {
-            const addM = Math.min(remClass.M - takeM, shortfall);
-            takeM += addM;
-            shortfall -= addM;
+            const addG = Math.min(remClass.G - takeG, shortfall);
+            takeG += addG;
+            shortfall -= addG;
           }
           if (shortfall > 0) {
             const addB = Math.min(remClass.B - takeB, shortfall);
@@ -1299,9 +1443,9 @@
             shortfall -= addB;
           }
           if (shortfall > 0) {
-            const addG = Math.min(remClass.G - takeG, shortfall);
-            takeG += addG;
-            shortfall -= addG;
+            const addM = Math.min(remClass.M - takeM, shortfall);
+            takeM += addM;
+            shortfall -= addM;
           }
 
           remClass.G -= takeG;
@@ -1313,7 +1457,7 @@
         // Step B (Joiner Squads): Multi-pass water-filling across active Joiner limits
         const joinerIndices = [];
         state.squads.forEach((sq, idx) => {
-          if (sq.role === 'Joiner' && activeLimits[idx] > 0) {
+          if (idx + 1 <= state.squadQueues && sq.role === 'Joiner' && activeLimits[idx] > 0) {
             joinerIndices.push(idx);
           }
         });
@@ -1352,7 +1496,7 @@
         }
 
         if (state.joinerMode === 'custom') {
-          // Custom Joiner % with Marksman -> Biker -> Guard shortfall backfill
+          // Custom Joiner % with Guard -> Biker -> Marksman shortfall backfill
           const joinerWeights = normalizeWeights(
             state.joinerGuardPct,
             state.joinerBikerPct,
@@ -1371,9 +1515,9 @@
 
             let shortfall = need - (takeG + takeB + takeM);
             if (shortfall > 0) {
-              const addM = Math.min(remClass.M - takeM, shortfall);
-              takeM += addM;
-              shortfall -= addM;
+              const addG = Math.min(remClass.G - takeG, shortfall);
+              takeG += addG;
+              shortfall -= addG;
             }
             if (shortfall > 0) {
               const addB = Math.min(remClass.B - takeB, shortfall);
@@ -1381,9 +1525,9 @@
               shortfall -= addB;
             }
             if (shortfall > 0) {
-              const addG = Math.min(remClass.G - takeG, shortfall);
-              takeG += addG;
-              shortfall -= addG;
+              const addM = Math.min(remClass.M - takeM, shortfall);
+              takeM += addM;
+              shortfall -= addM;
             }
 
             remClass.G -= takeG;
@@ -1392,7 +1536,7 @@
             squadClassTotals[idx] = { G: takeG, B: takeB, M: takeM };
           });
         } else {
-          // Auto Water-Fill: proportional split from remaining Joiner Pool
+          // Even Split: proportional split from remaining Joiner Pool
           joinerIndices.forEach((idx) => {
             const need = joinerTarget[idx];
             const poolNow = remClass.G + remClass.B + remClass.M;
@@ -1412,15 +1556,15 @@
             let diff = need - (takeG + takeB + takeM);
             while (diff > 0) {
               const avail = [
-                { k: 'M', rem: remClass.M - takeM },
-                { k: 'B', rem: remClass.B - takeB },
                 { k: 'G', rem: remClass.G - takeG },
+                { k: 'B', rem: remClass.B - takeB },
+                { k: 'M', rem: remClass.M - takeM },
               ].filter((x) => x.rem > 0).sort((a, b) => b.rem - a.rem);
 
               if (avail.length === 0) break;
-              if (avail[0].k === 'M') takeM += 1;
+              if (avail[0].k === 'G') takeG += 1;
               else if (avail[0].k === 'B') takeB += 1;
-              else takeG += 1;
+              else takeM += 1;
               diff -= 1;
             }
 
@@ -1431,7 +1575,7 @@
           });
         }
 
-        // Step C (Tier Cascade T10 -> T1): Sequential across Squad 1 -> Squad 6
+        // Step C (Tier Cascade T10 -> T1): Sequential across active squads
         const squadTiers = state.squads.map(() => {
           const tMap = {};
           TIERS.forEach((t) => { tMap[t] = { G: 0, B: 0, M: 0 }; });
@@ -1513,9 +1657,9 @@
 
         let shortfall = target - (takeG + takeB + takeM);
         if (shortfall > 0) {
-          const addM = Math.min(availM - takeM, shortfall);
-          takeM += addM;
-          shortfall -= addM;
+          const addG = Math.min(availG - takeG, shortfall);
+          takeG += addG;
+          shortfall -= addG;
         }
         if (shortfall > 0) {
           const addB = Math.min(availB - takeB, shortfall);
@@ -1523,9 +1667,9 @@
           shortfall -= addB;
         }
         if (shortfall > 0) {
-          const addG = Math.min(availG - takeG, shortfall);
-          takeG += addG;
-          shortfall -= addG;
+          const addM = Math.min(availM - takeM, shortfall);
+          takeM += addM;
+          shortfall -= addM;
         }
 
         const tiers = {};
@@ -1559,12 +1703,13 @@
       // 7. DOM BUILDERS & SYNC HELPERS
       // -------------------------------------------------------------------
       function buildStaticLists() {
-        // Section 2: Squad 1–6 Roles & Troop Limits
+        // Section 3: Squad 1–6 Roles & Troop Limits
         const squadListEl = document.getElementById('squad-limits-list');
         squadListEl.innerHTML = '';
 
         state.squads.forEach((sq, idx) => {
           const row = document.createElement('div');
+          row.id = `squad-limit-row-${idx}`;
           row.className = 'grid grid-cols-[54px_minmax(0,1fr)_68px_54px_62px] gap-1 items-center bg-slatex-950/75 border border-slate-800/80 rounded-xl p-1.5 sm:p-2';
           row.innerHTML = `
             <div class="text-xs font-extrabold text-slate-200 pl-0.5 truncate">Squad ${sq.id}</div>
@@ -1605,7 +1750,7 @@
           squadListEl.appendChild(row);
         });
 
-        // Section 3: Troop Inventory T10 -> T1 (Guard | Biker | Marksman | Total)
+        // Section 1: Troop Inventory T10 -> T1 (Guard | Biker | Marksman | Total)
         const invRowsEl = document.getElementById('inventory-rows');
         invRowsEl.innerHTML = '';
 
@@ -1663,6 +1808,20 @@
         });
       }
 
+      function syncCollapsibleSection(isOpen, bodyEl, btnEl, labelEl, chevronEl) {
+        if (!bodyEl || !btnEl) return;
+        btnEl.setAttribute('aria-expanded', String(isOpen));
+        if (isOpen) {
+          bodyEl.classList.remove('hidden');
+          if (labelEl) labelEl.textContent = 'Collapse';
+          if (chevronEl) chevronEl.style.transform = 'rotate(180deg)';
+        } else {
+          bodyEl.classList.add('hidden');
+          if (labelEl) labelEl.textContent = 'Expand';
+          if (chevronEl) chevronEl.style.transform = 'rotate(0deg)';
+        }
+      }
+
       function syncInputsFromState() {
         document.getElementById('input-army-pct').value = state.armyPct;
         document.getElementById('input-guard-pct').value = state.guardPct;
@@ -1672,6 +1831,61 @@
         document.getElementById('input-joiner-guard-pct').value = state.joinerGuardPct;
         document.getElementById('input-joiner-biker-pct').value = state.joinerBikerPct;
         document.getElementById('input-joiner-marksman-pct').value = state.joinerMarksmanPct;
+
+        document.getElementById('select-squad-queues').value = String(state.squadQueues);
+
+        // Collapsible Sections
+        syncCollapsibleSection(
+          state.layoutsOpen,
+          document.getElementById('layouts-body'),
+          document.getElementById('btn-toggle-layouts'),
+          document.getElementById('layouts-toggle-label'),
+          document.getElementById('layouts-toggle-chevron')
+        );
+
+        syncCollapsibleSection(
+          state.inventoryOpen,
+          document.getElementById('inventory-body'),
+          document.getElementById('btn-toggle-inventory'),
+          document.getElementById('inv-toggle-label'),
+          document.getElementById('inv-toggle-chevron')
+        );
+
+        syncCollapsibleSection(
+          state.sec2Open,
+          document.getElementById('sec2-body'),
+          document.getElementById('btn-toggle-sec2'),
+          document.getElementById('sec2-toggle-label'),
+          document.getElementById('sec2-toggle-chevron')
+        );
+
+        syncCollapsibleSection(
+          state.sec3Open,
+          document.getElementById('sec3-body'),
+          document.getElementById('btn-toggle-sec3'),
+          document.getElementById('sec3-toggle-label'),
+          document.getElementById('sec3-toggle-chevron')
+        );
+
+        syncCollapsibleSection(
+          state.sec4Open,
+          document.getElementById('sec4-body'),
+          document.getElementById('btn-toggle-sec4'),
+          document.getElementById('sec4-toggle-label'),
+          document.getElementById('sec4-toggle-chevron')
+        );
+
+        const sec5Tabs = document.getElementById('sec5-tabs');
+        if (sec5Tabs) {
+          sec5Tabs.classList.toggle('hidden', !state.sec5Open);
+        }
+        syncCollapsibleSection(
+          state.sec5Open,
+          document.getElementById('sec5-body'),
+          document.getElementById('btn-toggle-sec5'),
+          document.getElementById('sec5-toggle-label'),
+          document.getElementById('sec5-toggle-chevron')
+        );
 
         // Joiner Squad Mode Toggle UI
         const isCustomJoiner = state.joinerMode === 'custom';
@@ -1724,10 +1938,14 @@
         document.getElementById('input-quick-biker').value = state.quickBikerPct;
         document.getElementById('input-quick-marksman').value = state.quickMarksmanPct;
 
-        // Squad 1–6 inputs
+        // Squad 1–6 inputs & queue visibility
         state.squads.forEach((sq, idx) => {
+          const rowEl = document.getElementById(`squad-limit-row-${idx}`);
           const limInput = document.querySelector(`[data-squad-limit="${idx}"]`);
           const roleSel = document.querySelector(`[data-squad-role="${idx}"]`);
+          if (rowEl) {
+            rowEl.classList.toggle('hidden', idx + 1 > state.squadQueues);
+          }
           if (limInput) limInput.value = sq.troopLimit > 0 ? sq.troopLimit : '';
           if (roleSel) roleSel.value = sq.role;
         });
@@ -1742,9 +1960,6 @@
             }
           });
         });
-
-        document.getElementById('btn-toggle-empty-tiers').textContent =
-          state.hideEmptyInventory ? 'Show All' : 'Hide Empty';
 
         document.getElementById('btn-toggle-squad-tiers').textContent =
           state.showAllSquadTiers ? 'Active Tiers Only' : 'Show All Tiers';
@@ -1846,7 +2061,7 @@
           jMixBadge.textContent = `⚠️ Total: ${formatPctSum(jMixSum)}% (Must equal 100%)`;
         }
 
-        // 8C. Section 2: Squad Roles, Troop Limits & Summary Footer
+        // 8C. Section 3: Squad Roles, Troop Limits & Summary Footer
         let leaderCount = 0;
         let joinerCount = 0;
         let totalTroopLimit = 0;
@@ -1855,8 +2070,11 @@
         let totalDeployedM = 0;
 
         state.squads.forEach((sq, idx) => {
-          if (sq.role === 'Leader') leaderCount++;
-          else if (sq.role === 'Joiner') joinerCount++;
+          const isUnlocked = idx + 1 <= state.squadQueues;
+          if (isUnlocked) {
+            if (sq.role === 'Leader') leaderCount++;
+            else if (sq.role === 'Joiner') joinerCount++;
+          }
 
           const activeCap = res.activeLimits[idx];
           totalTroopLimit += activeCap;
@@ -1870,7 +2088,7 @@
           const assignedEl = document.getElementById(`sq-assigned-${idx}`);
           const splitEl = document.getElementById(`sq-split-${idx}`);
 
-          if (sq.role === 'Off') {
+          if (!isUnlocked || sq.role === 'Off') {
             assignedEl.textContent = '-';
             assignedEl.className = 'text-right text-xs sm:text-sm font-bold text-slate-500 truncate';
             splitEl.textContent = '-';
@@ -1907,9 +2125,8 @@
         // 8D. Quick Single-Squad % Calculator
         renderQuickCalculator();
 
-        // 8E. Section 3: Troop Inventory Totals & Empty Tier Collapsing
+        // 8E. Section 1: Troop Inventory Totals & Progressive T10–T8 / + / - Controls
         let invG = 0, invB = 0, invM = 0;
-        let visibleTierCount = 0;
 
         TIERS.forEach((t) => {
           const r = state.inventory[t];
@@ -1922,19 +2139,43 @@
           const sumEl = document.getElementById(`inv-row-total-${t}`);
           sumEl.textContent = rowSum > 0 ? formatInt(rowSum) : '-';
 
-          if (state.hideEmptyInventory && rowSum === 0) {
-            rowEl.classList.add('hidden');
-          } else {
+          if (t >= state.lowestVisibleTier) {
             rowEl.classList.remove('hidden');
-            visibleTierCount++;
+          } else {
+            rowEl.classList.add('hidden');
           }
         });
 
-        if (state.hideEmptyInventory && visibleTierCount === 0) {
-          TIERS.forEach((t) => {
-            const el = document.getElementById(`inv-row-${t}`);
-            if (el) el.classList.remove('hidden');
-          });
+        // Progressive + Show / - Hide Controls under the lowest visible tier
+        const tierControlsEl = document.getElementById('inventory-tier-controls');
+        if (tierControlsEl) {
+          const controlsHtml = [];
+          if (state.lowestVisibleTier < 8) {
+            controlsHtml.push(`
+              <button
+                type="button"
+                id="btn-hide-lowest-tier"
+                title="Hide T${state.lowestVisibleTier}"
+                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-slate-300 border border-slate-700 text-xs font-bold transition"
+              >
+                <span>&minus; Hide T${state.lowestVisibleTier}</span>
+              </button>
+            `);
+          }
+          if (state.lowestVisibleTier > 1) {
+            const nextTier = state.lowestVisibleTier - 1;
+            controlsHtml.push(`
+              <button
+                type="button"
+                id="btn-show-next-tier"
+                title="Show T${nextTier}"
+                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 active:bg-amber-500/35 text-amber-300 border border-amber-500/35 text-xs font-bold transition"
+              >
+                <span>+ Show T${nextTier}</span>
+              </button>
+            `);
+          }
+          tierControlsEl.innerHTML = controlsHtml.join('');
         }
 
         document.getElementById('inv-total-G').textContent = formatInt(invG);
@@ -1942,11 +2183,13 @@
         document.getElementById('inv-total-M').textContent = formatInt(invM);
         document.getElementById('inv-total-all').textContent = formatInt(res.totalArmy);
 
-        // 8F. Section 4: Squad Formation Cards (Squad 1–6)
+        // 8F. Section 4: Squad Formation Cards (Active Squad Queues 1..N)
         const formationsContainer = document.getElementById('squad-formations-list');
         formationsContainer.innerHTML = '';
 
         state.squads.forEach((sq, idx) => {
+          if (idx + 1 > state.squadQueues) return;
+
           const activeCap = res.activeLimits[idx];
           const cls = res.squadClassTotals[idx];
           const sqTotal = cls.G + cls.B + cls.M;
@@ -1970,7 +2213,9 @@
           }
 
           const card = document.createElement('div');
-          card.className = `bg-slatex-900 border ${sq.role === 'Off' ? 'border-slate-800/60 opacity-75' : 'border-slate-800/95'} rounded-2xl p-3 sm:p-4 shadow-lg space-y-2.5`;
+          card.className = `bg-slatex-950/75 border ${sq.role === 'Off' ? 'border-slate-800/60 opacity-75' : 'border-slate-800/95'} rounded-2xl p-3 sm:p-4 space-y-2.5`;
+
+          const isCardOpen = state.squadCardsOpen[idx] !== false;
 
           const headerHtml = `
             <div class="flex items-center justify-between gap-2">
@@ -1980,7 +2225,7 @@
                 <span class="text-[11px] font-semibold text-slate-400 truncate">${splitText}</span>
               </div>
 
-              <div class="flex items-center gap-2 shrink-0">
+              <div class="flex items-center gap-1.5 shrink-0">
                 <div class="text-right">
                   <span class="text-xs sm:text-sm font-extrabold text-white tabular-nums">${formatInt(sqTotal)}</span>
                   <span class="text-[11px] text-slate-500 tabular-nums">/ ${formatInt(activeCap)}</span>
@@ -1995,16 +2240,29 @@
                     <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
                     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                   </svg>
-                  <span>Copy Squad</span>
+                  <span>Copy</span>
+                </button>
+                <button
+                  type="button"
+                  data-toggle-squad-card="${idx}"
+                  aria-expanded="${isCardOpen}"
+                  title="${isCardOpen ? 'Collapse' : 'Expand'} Squad ${sq.id}"
+                  class="inline-flex items-center justify-center p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition"
+                >
+                  <svg class="w-3.5 h-3.5 transition-transform duration-200 ${isCardOpen ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
                 </button>
               </div>
             </div>
           `;
 
           let bodyHtml = '';
-          if (sq.role === 'Off' || sqTotal === 0) {
+          if (!isCardOpen) {
+            bodyHtml = '';
+          } else if (sq.role === 'Off' || sqTotal === 0) {
             bodyHtml = `
-              <div class="bg-slatex-950/60 border border-slate-800/70 rounded-xl py-2.5 px-3 text-center text-xs text-slate-500 font-medium">
+              <div class="bg-slatex-900/70 border border-slate-800/70 rounded-xl py-2.5 px-3 text-center text-xs text-slate-500 font-medium">
                 ${sq.role === 'Off' ? 'Queue turned Off (-)' : 'No troops assigned (-)'}
               </div>
             `;
@@ -2028,7 +2286,7 @@
             }).join('');
 
             bodyHtml = `
-              <div class="bg-slatex-950/80 border border-slate-800/80 rounded-xl overflow-hidden">
+              <div class="bg-slatex-900/80 border border-slate-800/80 rounded-xl overflow-hidden">
                 <div class="grid grid-cols-[32px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_52px] gap-1 px-2 py-1.5 bg-slatex-850/90 text-[10px] font-bold uppercase tracking-wider">
                   <div class="text-slate-400">Tier</div>
                   <div class="text-sky-400 text-center">Guard</div>
@@ -2062,7 +2320,7 @@
               <span class="text-sm font-bold text-slate-300">Left in HQ (Unassigned)</span>
               <span class="text-xs font-semibold text-slate-500">Enter troops above</span>
             </div>
-            <div class="grid grid-cols-4 gap-1.5 text-center bg-slatex-950/70 border border-slate-800/80 rounded-xl p-2 text-xs tabular-nums">
+            <div class="grid grid-cols-4 gap-1.5 text-center bg-slatex-900/70 border border-slate-800/80 rounded-xl p-2 text-xs tabular-nums">
               <div><div class="text-[10px] text-sky-400 font-bold">Guard</div><div class="font-bold text-slate-500">0</div></div>
               <div><div class="text-[10px] text-amber-400 font-bold">Biker</div><div class="font-bold text-slate-500">0</div></div>
               <div><div class="text-[10px] text-emerald-400 font-bold">Marksman</div><div class="font-bold text-slate-500">0</div></div>
@@ -2077,7 +2335,7 @@
                 ✓ 100% Deployed (0 Left)
               </span>
             </div>
-            <div class="grid grid-cols-4 gap-1.5 text-center bg-slatex-950/70 border border-slate-800/80 rounded-xl p-2 text-xs tabular-nums">
+            <div class="grid grid-cols-4 gap-1.5 text-center bg-slatex-900/70 border border-slate-800/80 rounded-xl p-2 text-xs tabular-nums">
               <div><div class="text-[10px] text-sky-400 font-bold">Guard</div><div class="font-bold text-slate-400">0</div></div>
               <div><div class="text-[10px] text-amber-400 font-bold">Biker</div><div class="font-bold text-slate-400">0</div></div>
               <div><div class="text-[10px] text-emerald-400 font-bold">Marksman</div><div class="font-bold text-slate-400">0</div></div>
@@ -2109,7 +2367,7 @@
               <span class="text-sm font-extrabold text-amber-300 tabular-nums shrink-0">${formatInt(hq.total)}</span>
             </div>
 
-            <div class="bg-slatex-950/80 border border-slate-800/80 rounded-xl overflow-hidden">
+            <div class="bg-slatex-900/80 border border-slate-800/80 rounded-xl overflow-hidden">
               <div class="grid grid-cols-[32px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_52px] gap-1 px-2 py-1.5 bg-slatex-850/90 text-[10px] font-bold uppercase tracking-wider">
                 <div class="text-slate-400">Tier</div>
                 <div class="text-sky-400 text-center">Guard</div>
@@ -2133,9 +2391,9 @@
       // Render Quick Single-Squad % Calculator Pills, Badge & Result Panel
       function renderQuickCalculator() {
         const pillsEl = document.getElementById('quick-squad-pills');
-        const activeSquads = state.squads.filter((sq) => sq.troopLimit > 0);
+        const activeSquads = state.squads.filter((sq, idx) => idx + 1 <= state.squadQueues && sq.troopLimit > 0);
         if (activeSquads.length === 0) {
-          pillsEl.innerHTML = `<span class="text-[11px] text-slate-500">Tip: Enter Troop Limits in Section 2 to enable S1–S6 quick-fill pills.</span>`;
+          pillsEl.innerHTML = `<span class="text-[11px] text-slate-500">Tip: Enter Troop Limits in Section 3 to enable quick-fill pills.</span>`;
         } else {
           pillsEl.innerHTML = `<span class="text-[10px] font-semibold text-slate-400 mr-0.5">Pull Limit:</span>` +
             activeSquads.map((sq) => `
@@ -2195,7 +2453,7 @@
           } else {
             tierTableHtml = `
               <p class="text-[11px] text-slate-500 text-center pt-1">
-                ${qRes.cap === 0 ? 'Enter a Troop Limit above to calculate.' : 'No troops entered in Section 3 inventory yet.'}
+                ${qRes.cap === 0 ? 'Enter a Troop Limit above to calculate.' : 'No troops entered in Section 1 inventory yet.'}
               </p>
             `;
           }
@@ -2295,6 +2553,7 @@
           jg: state.joinerGuardPct,
           jk: state.joinerBikerPct,
           jmk: state.joinerMarksmanPct,
+          q: state.squadQueues,
           s: state.squads.map((sq) => [sq.troopLimit, sq.role]),
         };
       }
@@ -2320,11 +2579,16 @@
         state.joinerBikerPct = numOr(payload.jk, 20);
         state.joinerMarksmanPct = numOr(payload.jmk, 70);
 
+        const importedQueues = Math.floor(numOr(payload.q, 6));
+        state.squadQueues = importedQueues >= 1 && importedQueues <= 6 ? importedQueues : 6;
+
         if (Array.isArray(payload.s) && payload.s.length === 6) {
           state.squads = payload.s.map((pair, idx) => ({
             id: idx + 1,
             troopLimit: Math.max(0, Math.floor(numOr(pair[0], 0))),
-            role: ['Leader', 'Joiner', 'Off'].includes(pair[1]) ? pair[1] : 'Off',
+            role: idx + 1 > state.squadQueues
+              ? 'Off'
+              : (['Leader', 'Joiner', 'Off'].includes(pair[1]) ? pair[1] : 'Off'),
           }));
         }
         saveState();
@@ -2339,6 +2603,7 @@
           const clearIds = [
             'squad-limits-list',
             'inventory-rows',
+            'inventory-tier-controls',
             'squad-formations-list',
             'left-in-hq-card',
             'quick-calc-result',
@@ -2386,7 +2651,7 @@
       // 11. EVENT LISTENERS
       // -------------------------------------------------------------------
       function bindEvents() {
-        // Section 1 Percentage Inputs
+        // Section 2 Percentage Inputs
         const pctBindings = [
           { id: 'input-army-pct', key: 'armyPct' },
           { id: 'input-guard-pct', key: 'guardPct' },
@@ -2449,7 +2714,26 @@
           renderAll();
         });
 
-        // Section 2 Squad Troop Limits & Roles (Delegated)
+        // Section 3 Active Squad Queues Selector (1–6)
+        document.getElementById('select-squad-queues').addEventListener('change', (e) => {
+          const prevQueues = state.squadQueues;
+          const nextQueues = Math.min(6, Math.max(1, Math.floor(Number(e.target.value) || 3)));
+          state.squadQueues = nextQueues;
+
+          state.squads.forEach((sq, idx) => {
+            if (idx + 1 > nextQueues) {
+              sq.role = 'Off';
+            } else if (idx + 1 > prevQueues && sq.role === 'Off') {
+              sq.role = idx === 0 ? 'Leader' : 'Joiner';
+            }
+          });
+
+          saveState();
+          syncInputsFromState();
+          renderAll();
+        });
+
+        // Section 3 Squad Troop Limits & Roles (Delegated)
         const squadListEl = document.getElementById('squad-limits-list');
         squadListEl.addEventListener('input', (e) => {
           const idxAttr = e.target.getAttribute('data-squad-limit');
@@ -2563,7 +2847,7 @@
           }
         });
 
-        // Section 3 Troop Inventory Inputs (Delegated)
+        // Section 1 Troop Inventory Inputs (Delegated)
         const invRowsEl = document.getElementById('inventory-rows');
         invRowsEl.addEventListener('input', (e) => {
           const tierAttr = e.target.getAttribute('data-inv-tier');
@@ -2575,12 +2859,58 @@
           renderAll();
         });
 
-        // Toggle Hide Empty Tiers in Inventory
-        document.getElementById('btn-toggle-empty-tiers').addEventListener('click', () => {
-          state.hideEmptyInventory = !state.hideEmptyInventory;
+        // Section 1 Progressive + Show / - Hide Tier Controls (Delegated)
+        document.getElementById('inventory-tier-controls').addEventListener('click', (e) => {
+          if (e.target.closest('#btn-show-next-tier')) {
+            if (state.lowestVisibleTier > 1) {
+              state.lowestVisibleTier -= 1;
+              saveState();
+              renderAll();
+            }
+          } else if (e.target.closest('#btn-hide-lowest-tier')) {
+            if (state.lowestVisibleTier < 8) {
+              state.lowestVisibleTier += 1;
+              saveState();
+              renderAll();
+            }
+          }
+        });
+
+        // Toggle Collapse / Expand Troop Inventory & All Other Sections
+        document.getElementById('btn-toggle-layouts').addEventListener('click', () => {
+          state.layoutsOpen = !state.layoutsOpen;
           saveState();
           syncInputsFromState();
-          renderAll();
+        });
+
+        document.getElementById('btn-toggle-inventory').addEventListener('click', () => {
+          state.inventoryOpen = !state.inventoryOpen;
+          saveState();
+          syncInputsFromState();
+        });
+
+        document.getElementById('btn-toggle-sec2').addEventListener('click', () => {
+          state.sec2Open = !state.sec2Open;
+          saveState();
+          syncInputsFromState();
+        });
+
+        document.getElementById('btn-toggle-sec3').addEventListener('click', () => {
+          state.sec3Open = !state.sec3Open;
+          saveState();
+          syncInputsFromState();
+        });
+
+        document.getElementById('btn-toggle-sec4').addEventListener('click', () => {
+          state.sec4Open = !state.sec4Open;
+          saveState();
+          syncInputsFromState();
+        });
+
+        document.getElementById('btn-toggle-sec5').addEventListener('click', () => {
+          state.sec5Open = !state.sec5Open;
+          saveState();
+          syncInputsFromState();
         });
 
         // Clear Inventory Modal Flow
@@ -2613,8 +2943,17 @@
           renderAll();
         });
 
-        // Copy Squad Button (Delegated)
+        // Squad Formation Card Collapse / Copy Button (Delegated)
         document.getElementById('squad-formations-list').addEventListener('click', (e) => {
+          const toggleBtn = e.target.closest('[data-toggle-squad-card]');
+          if (toggleBtn) {
+            const idx = Number(toggleBtn.getAttribute('data-toggle-squad-card'));
+            state.squadCardsOpen[idx] = !state.squadCardsOpen[idx];
+            saveState();
+            renderAll();
+            return;
+          }
+
           const btn = e.target.closest('[data-copy-squad]');
           if (!btn) return;
           const idx = Number(btn.getAttribute('data-copy-squad'));
